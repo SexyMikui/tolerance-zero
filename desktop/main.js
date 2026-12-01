@@ -1,4 +1,4 @@
-// Tolérance Zéro — version bureau (Electron) : ouvre le jeu dans sa propre fenêtre, sans navigateur ni Internet
+// Dead By Castells — version bureau (Electron) : ouvre le jeu dans sa propre fenêtre, sans navigateur ni Internet
 const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');
 
@@ -12,7 +12,7 @@ function createWindow() {
     height: 900,
     minWidth: 960,
     minHeight: 540,
-    title: 'Tolérance Zéro',
+    title: 'Dead By Castells',
     backgroundColor: '#07090c',
     autoHideMenuBar: true,
     show: false,

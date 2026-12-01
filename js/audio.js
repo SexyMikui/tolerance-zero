@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — moteur audio 100 % procédural (Web Audio) */
+/* DEAD BY CASTELLS — moteur audio 100 % procédural (Web Audio) */
 (function () {
   'use strict';
   const TZ = window.TZ;

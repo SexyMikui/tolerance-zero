@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — interface en jeu */
+/* DEAD BY CASTELLS — interface en jeu */
 (function () {
   'use strict';
   const TZ = window.TZ;

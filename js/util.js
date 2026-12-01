@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — utilitaires, bruit et textures procédurales */
+/* DEAD BY CASTELLS — utilitaires, bruit et textures procédurales */
 (function () {
   'use strict';
   const TZ = (window.TZ = window.TZ || {});

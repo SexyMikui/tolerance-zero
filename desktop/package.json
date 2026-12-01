@@ -1,18 +1,18 @@
 {
-  "name": "tolerance-zero",
-  "productName": "Tolerance Zero",
+  "name": "dead-by-castells",
+  "productName": "Dead By Castells",
   "version": "1.0.0",
   "description": "Jeu d'horreur asymétrique 3D dans l'atelier GMP",
   "author": "SexyMikui",
   "main": "main.js",
   "private": true,
   "build": {
-    "appId": "fr.gmp.tolerancezero",
-    "productName": "Tolerance Zero",
+    "appId": "fr.gmp.deadbycastells",
+    "productName": "Dead By Castells",
     "electronVersion": "33.2.1",
     "directories": { "output": "dist" },
     "files": ["main.js", "package.json", "game/**/*"],
     "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
-    "portable": { "artifactName": "Tolerance-Zero.exe" }
+    "portable": { "artifactName": "Dead-By-Castells.exe" }
   }
 }

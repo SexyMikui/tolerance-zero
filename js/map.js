@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — l'atelier GMP : géométrie, collisions, grille de navigation */
+/* DEAD BY CASTELLS — l'atelier GMP : géométrie, collisions, grille de navigation */
 (function () {
   'use strict';
   const TZ = window.TZ;
@@ -28,6 +28,8 @@
       this.MINX = MINX; this.MINZ = MINZ;
       this.flags = new Uint8Array(NX * NZ);
       this.palletCell = new Int16Array(NX * NZ).fill(-1);
+      this.vaultCell = new Int16Array(NX * NZ).fill(-1);
+      this.now = 0;
       this.doorCell = new Int8Array(NX * NZ).fill(-1);
       this.makeMaterials();
       this.build();
@@ -1090,7 +1092,7 @@
             if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) {
               if (c.door) { this.doorCell[iz * NX + ix] = this.doors.findIndex((d) => d.col === c); f |= F_DOOR; continue; }
               if (c.pallet) { this.palletCell[iz * NX + ix] = c.palletId; continue; }
-              if (c.vault) f |= F_VAULT; else f |= F_BLOCK;
+              if (c.vault) { f |= F_VAULT; this.vaultCell[iz * NX + ix] = this.colliders.indexOf(c); } else f |= F_BLOCK;
             }
             if (c.los && x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ) f |= F_LOS;
           }
@@ -1116,7 +1118,12 @@
       }
       const p = this.palletCell[i];
       if (p >= 0 && this.pallets[p].state === 'down') return who === 'k' ? 12 : 5;
-      if (f & F_VAULT) return who === 'k' ? Infinity : 4;
+      if (f & F_VAULT) {
+        // l'Opérateur enjambe lentement ; un passage bloqué (trop utilisé) est fermé aux étudiants
+        if (who === 'k') return 14;
+        const c = this.colliders[this.vaultCell[i]];
+        return c && c.blockedUntil > this.now ? Infinity : 4;
+      }
       return 1;
     }
     walkable(x, z, who) {

@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — personnages : étudiants (survivants) et l'Opérateur (tueur) */
+/* DEAD BY CASTELLS — personnages : étudiants (survivants) et l'Opérateur (tueur) */
 (function () {
   'use strict';
   const TZ = window.TZ;

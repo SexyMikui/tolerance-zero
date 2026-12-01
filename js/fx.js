@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — particules, traces au sol, post-traitement */
+/* DEAD BY CASTELLS — particules, traces au sol, post-traitement */
 (function () {
   'use strict';
   const TZ = window.TZ;

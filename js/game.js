@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — boucle de jeu, règles, contrôles */
+/* DEAD BY CASTELLS — boucle de jeu, règles, contrôles */
 (function () {
   'use strict';
   const TZ = window.TZ;
@@ -7,7 +7,7 @@
   const SPEED = { walk: 2.26, run: 4.0, crouch: 1.13, crawl: 0.7, killer: 4.6, carry: 4.1, dash: 10.5 };
   const R_S = 0.32, R_K = 0.42;
   const TERROR = 24;
-  const CLAMP_STAGE = 80;
+  const CLAMP_STAGE = 90;
   const MACHINES_NEEDED = 5;
 
   class Survivor {
@@ -287,6 +287,8 @@
       this.time += dt;
       const W = this.world;
       W.update(dt, this.time);
+      W.now = this.time;
+      for (const c of W.colliders) if (c.lockMesh && c.lockMesh.visible && !(c.blockedUntil > this.time)) { c.lockMesh.visible = false; this.fx.smoke((c.minX + c.maxX) / 2, 1, (c.minZ + c.maxZ) / 2, 5); }
       if (this.mode === 'menu') { this.updateMenu(dt); this.render(dt); return; }
 
       if (!this.over) {
@@ -462,8 +464,12 @@
       if (!wantMove) return null;
       const W = this.world;
       const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
+      const isK = s === this.killer;
+      const R_S = isK ? R_K : TZ.R_S;
       for (const c of W.colliders) {
         if (!c.vault || !c.active) continue;
+        if (isK && c.pallet) continue;                              // un panneau tombé se casse, il ne s'enjambe pas
+        if (!isK && c.blockedUntil > this.time) continue;          // passage verrouillé
         const alongZ = (c.maxX - c.minX) > (c.maxZ - c.minZ);
         const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
         if (alongZ) {
@@ -488,14 +494,53 @@
     }
 
     startVault(s, v) {
-      const fast = s.run || (s.ai && s.ai.fleeing);
+      let fast = s.run || (s.ai && s.ai.fleeing);
       let dur = fast ? 0.55 : 1.0;
+      // essoufflement : enchaîner les sauts les ralentit
+      const since = this.time - (s.lastVault == null ? -99 : s.lastVault);
+      if (since < 6) { dur *= 1 + (6 - since) * 0.05; if (since < 2) fast = false; }
+      s.lastVault = this.time;
+      // l'atelier verrouille un passage trop utilisé pendant une poursuite
+      const c = v.c, k = this.killer;
+      if (c && !c.pallet && TZ.dist(s.x, s.z, k.x, k.z) < 14) {
+        c.vaultLog = (c.vaultLog || []).filter((t) => this.time - t < 40);
+        c.vaultLog.push(this.time);
+        if (c.vaultLog.length >= 4) this.lockVault(c, s);
+      }
       if (s.def.name === 'Léa') dur *= 0.8;
       s.state = 'vault';
       s.vault = { from: v.from, to: v.to, t: 0, dur, fast };
       s.yaw = Math.atan2(v.to[0] - v.from[0], v.to[1] - v.from[1]);
       A().play('vault', s.x, s.z, { loud: fast });
       if (fast) this.noise(s.x, s.z, 1, s);
+    }
+
+    /* un passage verrouillé : chaînes rouges, bruit, interdit aux étudiants pendant 30 s */
+    lockVault(c, s) {
+      c.blockedUntil = this.time + 25;
+      c.vaultLog = [];
+      const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
+      const along = (c.maxX - c.minX) > (c.maxZ - c.minZ);
+      const len = along ? c.maxX - c.minX : c.maxZ - c.minZ;
+      if (!c.lockMesh) {
+        const g = new THREE.Group();
+        const m = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a00, emissiveIntensity: 1.6, metalness: 0.6, roughness: 0.4 });
+        for (let i = 0; i < 2; i++) {
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, len + 0.2, 8), m);
+          bar.rotation.z = Math.PI / 2;
+          bar.position.y = 1.15 + i * 0.3;
+          g.add(bar);
+        }
+        g.rotation.y = along ? 0 : Math.PI / 2;
+        g.position.set(cx, 0, cz);
+        this.scene.add(g);
+        c.lockMesh = g;
+      }
+      c.lockMesh.visible = true;
+      A().play('chains', cx, cz);
+      A().play('clamp', cx, cz);
+      this.fx.sparks(cx, 1.2, cz, 25, true);
+      if (s.isPlayer || this.mode === 'killer') this.msg('Passage verrouillé : trop de sauts au même endroit', s.isPlayer ? 'bad' : 'good');
     }
 
     dropPallet(s, p) {
@@ -628,6 +673,7 @@
       if (k.state === 'normal') {
         if (this.hit('attack')) this.killerAttack(k);
         else if (this.down('g00') && k.g00CD <= 0 && !k.carrying) { k.state = 'charge'; k.chargeT = 0; k.chargeId = (k.chargeId || 0) + 1; k.drillLoop = A().loop('drill'); }
+        else if (this.hit('action') && !k.carrying && this.findVault(k, true)) this.startKillerVault(k, this.findVault(k, true));
         else if (this.hit('chips') && k.chipCD <= 0 && !k.carrying) this.killerThrow(k);
         else {
           const ctx = this.killerContext(k);
@@ -674,6 +720,16 @@
       if (type !== 'clamp' && target.x != null) k.yaw = Math.atan2(target.x - k.x, target.z - k.z);
       if (type === 'search') { target.target = 1; A().play('locker', target.x, target.z); }
       if (type === 'kick') A().play('kick', target.x, target.z);
+    }
+
+    /* l'Opérateur passe par-dessus un établi : lent et bruyant */
+    startKillerVault(k, v) {
+      if (k.state !== 'normal' || k.carrying) return;
+      k.state = 'vault';
+      k.vault = { from: v.from, to: v.to, t: 0, dur: 2.0 };
+      k.yaw = Math.atan2(v.to[0] - v.from[0], v.to[1] - v.from[1]);
+      A().play('kick', k.x, k.z);
+      A().play('growl', k.x, k.z);
     }
 
     killerAttack(k) {
@@ -875,9 +931,20 @@
       else { k.chaseLost = (k.chaseLost || 0) + dt; if (k.chaseLost > 5) k.chaseTime = 0; }
       k.rage = Math.min(3, Math.floor((k.chaseTime || 0) / 15));
       if (k.state === 'normal') sp *= 1 + k.rage * 0.05;
-      if (!k.isPlayer) sp *= [0.86, 0.9, 0.98][this.diff];
+      if (!k.isPlayer) sp *= [0.82, 0.86, 0.95][this.diff];
       let mx = k.moveX, mz = k.moveZ;
       switch (k.state) {
+        case 'vault': {
+          const v = k.vault;
+          v.t += dt / v.dur;
+          const t = Math.min(1, v.t);
+          const e = TZ.smooth(t);
+          k.x = TZ.lerp(v.from[0], v.to[0], e);
+          k.z = TZ.lerp(v.from[1], v.to[1], e);
+          k.curSpeed = 1.5;
+          if (t >= 1) { k.state = 'normal'; k.vault = null; A().play('stepKiller', k.x, k.z); }
+          return;
+        }
         case 'stun':
           k.stunT -= dt;
           sp = 0;
@@ -1121,7 +1188,7 @@
             case 'repair': {
               const m = a.target;
               if (m.done) { this.stopAct(s); break; }
-              let rate = 1 / 62;
+              let rate = 1 / 50;
               if (s.def.name === 'Hugo') rate *= 1.15;
               if (this.mode === 'killer') rate *= [0.85, 1, 1.2][this.diff];
               const n = m.workers.size;
@@ -1486,12 +1553,13 @@
     }
     animKiller(k, dt) {
       const r = k.rig;
-      r.root.position.set(k.x, 0, k.z);
+      r.root.position.set(k.x, k.vault ? Math.sin(Math.PI * Math.min(1, k.vault.t)) * 0.45 : 0, k.z);
       r.root.rotation.y = k.yaw;
       let st = 'move';
       if (k.state === 'attack') st = 'attack';
       else if (k.state === 'charge' || k.state === 'dash') st = 'charge';
       else if (k.state === 'stun') st = 'stun';
+      else if (k.state === 'vault') st = 'kick';
       else if (k.state === 'throw') st = 'throw';
       else if (k.state === 'act') st = k.act.type === 'kick' ? 'kick' : k.act.type === 'break' ? 'attack' : 'move';
       if (k.carrying && st === 'move') st = 'carry';
@@ -1563,18 +1631,20 @@
         cam.rotation.set(-0.05 + this.camPitch * 0.2, l.ry + Math.PI + TZ.clamp(TZ.angDiff(l.ry, this.camYaw), -0.6, 0.6) * 0.5, 0);
         return;
       }
-      let ty = 1.2;
-      if (t.state === 'down') ty = 0.55;
+      // hauteur de visée proportionnelle à la taille du personnage
+      const H = (t.rig && t.rig.height) || 1.25, k = H / 1.25;
+      let ty = 1.2 * k;
+      if (t.state === 'down') ty = 0.55 * k;
       if (t.state === 'carried') ty = 2.6;
-      if (t.crouch) ty = 0.85;
-      if (t.state === 'vault') ty = 1.2 + (t.vy || 0) * 0.6;
+      if (t.crouch) ty = 0.85 * k;
+      if (t.state === 'vault') ty = 1.2 * k + (t.vy || 0) * 0.6;
       const tx = t.x, tz = t.z;
       const yaw = this.camYaw, pitch = this.camPitch;
       const fx = Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch);
       const rx = -Math.cos(yaw), rz = Math.sin(yaw);
-      const shoulder = 0.4;
+      const shoulder = 0.4 * Math.min(1.25, k);
       const ax = tx + rx * shoulder, az = tz + rz * shoulder;
-      let dist = 2.8;
+      let dist = 2.8 * Math.min(1.2, k);
       const fl = Math.hypot(fx, fz) || 1;
       dist = Math.min(dist, this.world.rayFree(ax, az, -fx / fl, -fz / fl, dist));
       const sx = (Math.random() - 0.5) * sh * 0.3, sy = (Math.random() - 0.5) * sh * 0.3;

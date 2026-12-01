@@ -1,20 +1,20 @@
-# Tolérance Zéro
+# Dead By Castells
 
 Jeu d'horreur asymétrique en 3D (1 tueur contre 4 survivants) qui se déroule dans l'atelier GMP de l'IUT de Nantes, après la fermeture. Il se joue dans le navigateur, sans installation.
 
 ## Lancer le jeu
 
 - **Dans le navigateur** : https://sexymikui.github.io/tolerance-zero/
-- **Sur Windows, un seul fichier** : télécharge [`Tolerance-Zero.exe`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Tolerance-Zero.exe) et double-clique dessus. Fonctionne sans Internet. `F11` : plein écran.
+- **Sur Windows, un seul fichier** : télécharge [`Dead-By-Castells.exe`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Dead-By-Castells.exe) et double-clique dessus. Fonctionne sans Internet. `F11` : plein écran.
   Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » (application non signée) : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
-- **Une seule page** : télécharge [`Tolerance-Zero.html`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Tolerance-Zero.html) (tout le jeu dans un fichier d'environ 1 Mo) et double-clique dessus pour l'ouvrir dans le navigateur.
+- **Une seule page** : télécharge [`Dead-By-Castells.html`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Dead-By-Castells.html) (tout le jeu dans un fichier d'environ 8 Mo) et double-clique dessus pour l'ouvrir dans le navigateur.
 - **En local** : double-clic sur `index.html`.
 
 Le `.exe` et le `.html` sont reconstruits et republiés automatiquement à chaque mise à jour du jeu (GitHub Actions, `desktop/build-windows.sh` et `desktop/build-single-html.js`).
 
 ## Le principe
 
-- **Étudiants (survivants)**, de petits robots-pantins : usiner 5 pièces conformes sur les 7 postes de l'atelier (tour CN, centre d'usinage 5 axes, tour et fraiseuse conventionnels, MMT, scie à ruban, poste de soudure). Les portes sectionnelles sont alors alimentées : il faut en ouvrir une et fuir.
+- **Étudiants (survivants)**, en modèles 3D humains (voir `models/CREDITS.md` pour les changer) : usiner 5 pièces conformes sur les 7 postes de l'atelier (tour CN, centre d'usinage 5 axes, tour et fraiseuse conventionnels, MMT, scie à ruban, poste de soudure). Les portes sectionnelles sont alors alimentées : il faut en ouvrir une et fuir.
 - **L'Opérateur (tueur)** : un ancien opérateur qui n'a jamais quitté son poste. Devenu un géant mécanique détraqué, il a pour tête un boîtier de commande numérique à l'écran fêlé où brille un œil rouge, son avant-bras a été remplacé par un mandrin muni d'un foret, et il traîne une clé de mandrin géante. Il ramasse les étudiants à terre et les **bride dans des étaux géants**. Un étudiant bridé trois fois, ou resté trop longtemps dans l'étau, est **mis au rebut**.
 
 Si un seul étudiant reste en vie, ou si minuit sonne (10 minutes de jeu), l'alimentation de secours ouvre les portes et l'atelier se referme peu après : une partie ne peut pas s'éterniser.
@@ -43,10 +43,14 @@ Chaque étudiant a un atout : Léa enjambe plus vite, Hugo usine plus vite, Inè
 
 ## Les personnages
 
-- **Les étudiants** sont de petits robots-pantins à visage-écran. Leurs yeux suivent la direction du mouvement, se tournent vers l'Opérateur quand il approche, se dilatent de peur et clignent. Le corps réagit à l'inertie : tête qui oscille, inclinaison dans les virages, petit tassement à chaque pas et à la réception d'un saut. Les diodes de la poitrine indiquent la santé (vert, orange, rouge).
+- **Les étudiants** sont des personnages 3D humains animés (repos, marche, course, accroupi), avec lunettes de protection, accessoires (casque anti-bruit, pied à coulisse, casque de chantier) et un voyant de santé sur la poitrine. Ils se penchent dans les virages, tournent la tête vers l'Opérateur quand il approche et s'affaissent à la réception d'un saut. Les modèles sont modifiables : voir `models/CREDITS.md`.
 - **L'Opérateur** est un géant mécanique détraqué de près de 3 m : membres trop longs, cage thoracique en barres d'acier, tête de commande numérique à l'écran fêlé où brille un œil rouge unique qui fixe sa proie. Ses mouvements se figent et repartent par à-coups.
 - **Sauts** : élan, vol (plongeon si l'on court, passage prudent sinon), réception amortie et poussière.
 - **Panneaux d'outils** : élan puis poussée bras tendus, chute avec rebond, poussière, outils qui tremblent, écran qui tremble selon la distance. L'Opérateur pris dessous est étourdi, avec des arcs électriques autour de la tête.
+
+## Anti-boucle
+
+Enchaîner les sauts essouffle (saut plus lent, plus de plongeon). Un établi enjambé 4 fois en 40 s pendant une poursuite est verrouillé par des chaînes rouges pendant 25 s. L'Opérateur peut lui aussi enjamber les établis, lentement (`Espace` en mode Opérateur).
 
 ## Technique
 

@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — démarrage, menus */
+/* DEAD BY CASTELLS — démarrage, menus */
 (function () {
   'use strict';
   const TZ = window.TZ;
@@ -199,6 +199,7 @@
     buildMenu();
     bindInput();
     ensureTextures();
+    const go = () => {
     if (params.has('debugmap')) {
       const g = new TZ.Game(renderer, { mode: 'menu', quality: settings.quality, hud });
       const c = g.world.debugCanvas();
@@ -208,5 +209,7 @@
     const auto = params.get('auto');
     startGame(auto === 'survivor' || auto === 'killer' ? auto : 'menu');
     requestAnimationFrame(loop);
+    };
+    (TZ.loadModels ? TZ.loadModels() : Promise.resolve(false)).then(go, go);
   });
 })();

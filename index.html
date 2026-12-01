@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Tolérance Zéro</title>
+<title>Dead By Castells</title>
 <style>
 :root{--or:#f26b1d;--red:#c8231b;--ink:#e9e6df;--dim:#8d8a84;--bg:#07090c}
 *{box-sizing:border-box}
@@ -130,7 +130,7 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
 <div id="menu">
   <div class="panel">
     <div>
-      <h1 class="title">TOLÉRANCE<br><span>ZÉRO</span></h1>
+      <h1 class="title">DEAD BY<br><span>CASTELLS</span></h1>
       <p class="tag">Atelier GMP — après la fermeture</p>
     </div>
     <p class="lore">22 h 47. L'atelier aurait dû être vide. Mais les machines tournent encore, et quelqu'un en blouse grise arpente les allées. On dit qu'un ancien opérateur n'a jamais quitté son poste. Il contrôle encore chaque pièce. Et il ne tolère <b>aucun</b> écart.</p>
@@ -160,10 +160,11 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
       <p><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer · souris : caméra · <kbd>Maj</kbd> courir · <kbd>C</kbd> s'accroupir</p>
       <p><kbd>E</kbd> maintenu : usiner, soigner, desserrer un étau, ouvrir une porte · se cacher dans une armoire</p>
       <p><kbd>Espace</kbd> : enjamber un établi · faire tomber un panneau d'outils (assomme l'Opérateur) · valider le <b>test de cote</b> quand l'aiguille passe dans la zone de tolérance</p>
+      <p>Enchaîner les sauts essouffle. Un établi enjambé <b>4 fois</b> en peu de temps pendant une poursuite est <b>verrouillé</b> (chaînes rouges) pendant 25 s : impossible de faire tourner l'Opérateur indéfiniment.</p>
       <p>Usinez <b>5 pièces conformes</b> pour alimenter les portes sectionnelles, ouvrez-en une et fuyez. Courir laisse des traces d'huile. Un test raté fait un bruit énorme.</p>
       <h5>L'Opérateur</h5>
       <p><kbd>Clic gauche</kbd> coup de foret · <kbd>Clic droit</kbd> maintenu : <b>Avance rapide G00</b> (charge puis fonce, met à terre d'un coup ; attention aux murs)</p>
-      <p><kbd>F</kbd> : <b>Gerbe de copeaux</b> brûlants (blesse à distance) · <kbd>E</kbd> ramasser, brider, détruire un panneau, saboter une machine, fouiller une armoire</p>
+      <p><kbd>Espace</kbd> près d'un établi : l'enjamber (lentement) · <kbd>F</kbd> : <b>Gerbe de copeaux</b> brûlants (blesse à distance) · <kbd>E</kbd> ramasser, brider, détruire un panneau, saboter une machine, fouiller une armoire</p>
       <p>Suivez les traces d'huile orange. Les bruits apparaissent en orange. Un étudiant bridé trois fois est mis au rebut.</p>
     </div>
     <p class="foot">Jeu de fan inspiré de l'atelier GMP de l'IUT de Nantes. Moteur : Three.js. Tout est généré en code : modèles, textures, sons.</p>
@@ -199,11 +200,15 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
 <script src="lib/three.min.js"></script>
 <script src="lib/postprocessing.js"></script>
 <script src="lib/BufferGeometryUtils.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="js/models-data.js"></script>
 <script src="js/util.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/map.js"></script>
 <script src="js/characters.js"></script>
 <script src="js/bots.js"></script>
+<script src="js/models.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/ai.js"></script>

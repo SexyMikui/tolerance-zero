@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — intelligences artificielles */
+/* DEAD BY CASTELLS — intelligences artificielles */
 (function () {
   'use strict';
   const TZ = window.TZ;
@@ -203,6 +203,11 @@
       }
     }
 
+    vaultLocked(v) {
+      const c = this.g.world.colliders.find((c) => c.vault && !c.pallet && Math.abs((c.minX + c.maxX) / 2 - v.x) < 0.1 && Math.abs((c.minZ + c.maxZ) / 2 - v.z) < 0.1);
+      return c && c.blockedUntil > this.g.time;
+    }
+
     flee(dt, dK, seesK) {
       const s = this.s, g = this.g, k = g.killer, W = g.world;
       s.speed = TZ.SPEED.run;
@@ -230,7 +235,7 @@
       if (dK < 11) {
         let loop = null, ld = 4.5;
         for (const c of W.colliders) {
-          if (!c.vault || !c.active) continue;
+          if (!c.vault || !c.active || c.blockedUntil > g.time) continue;
           const cx = (c.minX + c.maxX) / 2, cz = (c.minZ + c.maxZ) / 2;
           const d = TZ.dist(s.x, s.z, cx, cz);
           if (d < ld) { ld = d; loop = c; }
@@ -293,7 +298,7 @@
           if (p.axis === 'z') cands.push({ x: p.x, z: k.z < p.z ? c.maxZ + 0.8 : c.minZ - 0.8, bonus: 7 });
           else cands.push({ x: k.x < p.x ? c.maxX + 0.8 : c.minX - 0.8, z: p.z, bonus: 7 });
         }
-        for (const v of W.vaults) if (TZ.dist(s.x, s.z, v.x, v.z) < 16) {
+        for (const v of W.vaults) if (TZ.dist(s.x, s.z, v.x, v.z) < 16 && !this.vaultLocked(v)) {
           if (v.axis === 'z') cands.push({ x: v.x, z: k.z < v.z ? v.z + 1.3 : v.z - 1.3, bonus: 4 });
           else cands.push({ x: k.x < v.x ? v.x + 1.3 : v.x - 1.3, z: v.z, bonus: 4 });
         }
@@ -370,7 +375,7 @@
     }
     update(dt) {
       const k = this.k, g = this.g, W = g.world;
-      if (k.state === 'stun' || k.state === 'act' || k.state === 'attack' || k.state === 'throw') { k.moveX = k.moveZ = 0; return; }
+      if (k.state === 'stun' || k.state === 'act' || k.state === 'attack' || k.state === 'throw' || k.state === 'vault') { k.moveX = k.moveZ = 0; return; }
       const t = this.target;
       if (k.state === 'dash') {
         if (t) { const ty = Math.atan2(t.x - k.x, t.z - k.z); k.yaw += TZ.clamp(TZ.angDiff(k.yaw, ty), -1, 1) * dt * 0.5; }
@@ -430,7 +435,7 @@
         const dd = TZ.dist(k.x, k.z, s.x, s.z);
         if (this.bestD == null || dd < this.bestD - 0.5) { this.bestD = dd; this.noProg = 0; }
         else this.noProg = (this.noProg || 0) + dt;
-        if (this.noProg > 12 && dd > 2.5) {
+        if (this.noProg > 9 && dd > 2.5) {
           s.ignoreUntil = g.time + 12;
           this.mode = 'patrol'; this.target = null; this.path = null; this.bestD = null; this.noProg = 0;
           return;
@@ -484,9 +489,13 @@
     }
     walk(dt) {
       const k = this.k, g = this.g, W = g.world;
-      // panneau tombé sur le chemin : on le détruit
+      // panneau tombé sur le chemin : on le détruit ; établi sur le chemin : on l'enjambe
       const sp = nextSpecial(this);
       if (sp) {
+        if (TZ.dist(k.x, k.z, sp.x, sp.z) < 1.3) {
+          const v = g.findVault(k, true);
+          if (v) { g.startKillerVault(k, v); this.pi++; return false; }
+        }
         for (const p of W.pallets) {
           if (p.state === 'down' && TZ.dist(k.x, k.z, p.x, p.z) < 1.9) {
             k.yaw = Math.atan2(p.x - k.x, p.z - k.z);

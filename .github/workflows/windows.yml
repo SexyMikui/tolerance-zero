@@ -1,6 +1,6 @@
 # Fabrique les versions « un seul fichier » et les publie dans les Releases à chaque mise à jour du jeu :
-#  - Tolerance-Zero.exe  (Windows, jeu embarqué, hors ligne)
-#  - Tolerance-Zero.html (tout le jeu dans une page, s'ouvre dans le navigateur)
+#  - Dead-By-Castells.exe  (Windows, jeu embarqué, hors ligne)
+#  - Dead-By-Castells.html (tout le jeu dans une page, s'ouvre dans le navigateur)
 name: Version Windows
 
 on:
@@ -23,16 +23,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fabriquer Tolerance-Zero.exe
+      - name: Fabriquer Dead-By-Castells.exe
         run: bash desktop/build-windows.sh
-      - name: Fabriquer Tolerance-Zero.html
+      - name: Fabriquer Dead-By-Castells.html
         run: node desktop/build-single-html.js
       - name: Publier la Release « latest »
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest desktop/Tolerance-Zero.exe desktop/Tolerance-Zero.html \
-            --title "Tolérance Zéro — un seul fichier" \
-            --notes "**Tolerance-Zero.exe** (Windows) : télécharge-le puis double-clique dessus. Fonctionne sans Internet. F11 : plein écran. **Tolerance-Zero.html** : tout le jeu dans une page, double-clique pour l'ouvrir dans ton navigateur. Version en ligne : https://sexymikui.github.io/tolerance-zero/" \
+          gh release create latest desktop/Dead-By-Castells.exe desktop/Dead-By-Castells.html \
+            --title "Dead By Castells — un seul fichier" \
+            --notes "**Dead-By-Castells.exe** (Windows) : télécharge-le puis double-clique dessus. Fonctionne sans Internet. F11 : plein écran. **Dead-By-Castells.html** : tout le jeu dans une page, double-clique pour l'ouvrir dans ton navigateur. Version en ligne : https://sexymikui.github.io/tolerance-zero/" \
             --latest

@@ -1,4 +1,4 @@
-/* TOLÉRANCE ZÉRO — étape 1 : personnages façon « petits robots-pantins »
+/* DEAD BY CASTELLS — étape 1 : personnages façon « petits robots-pantins »
    - étudiants : robots compacts à visage-écran, yeux vivants, corps à ressorts (inertie, squash & stretch)
    - l'Opérateur : géant mécanique détraqué, membres trop longs, tête-écran à œil unique, mouvements saccadés
    Ce fichier remplace TZ.makeStudent / TZ.makeOperator et ajoute l'animation « bot ». */
