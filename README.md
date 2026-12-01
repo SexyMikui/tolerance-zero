@@ -4,12 +4,17 @@ Jeu d'horreur asymétrique en 3D (1 tueur contre 4 survivants) qui se déroule d
 
 ## Lancer le jeu
 
-Ouvrir `tolerance-zero/index.html` dans Chrome, Edge ou Firefox (un double-clic suffit, tout est en local). Sur un site (GitHub Pages par exemple), l'adresse est `…/tolerance-zero/`.
+- **Dans le navigateur** : https://sexymikui.github.io/tolerance-zero/
+- **Sur Windows (.exe)** : télécharge `Tolerance-Zero-Windows.zip` dans les [Releases](https://github.com/SexyMikui/tolerance-zero/releases/latest), décompresse-le, puis double-clique sur `Tolerance Zero.exe`. Fonctionne sans Internet. `F11` : plein écran.
+  Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » (application non signée) : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+- **En local** : double-clic sur `index.html`.
+
+Le `.exe` est reconstruit et republié automatiquement à chaque mise à jour du jeu (GitHub Actions, `desktop/build-windows.sh`).
 
 ## Le principe
 
-- **Étudiants (survivants)** : usiner 5 pièces conformes sur les 7 postes de l'atelier (tour CN, centre d'usinage 5 axes, tour et fraiseuse conventionnels, MMT, scie à ruban, poste de soudure). Les portes sectionnelles sont alors alimentées : il faut en ouvrir une et fuir.
-- **L'Opérateur (tueur)** : un ancien opérateur qui n'a jamais quitté son poste. Il porte un masque de soudeur fêlé, son avant-bras a été remplacé par un mandrin muni d'un foret, et il traîne une clé de mandrin géante. Il ramasse les étudiants à terre et les **bride dans des étaux géants**. Un étudiant bridé trois fois, ou resté trop longtemps dans l'étau, est **mis au rebut**.
+- **Étudiants (survivants)**, de petits robots-pantins : usiner 5 pièces conformes sur les 7 postes de l'atelier (tour CN, centre d'usinage 5 axes, tour et fraiseuse conventionnels, MMT, scie à ruban, poste de soudure). Les portes sectionnelles sont alors alimentées : il faut en ouvrir une et fuir.
+- **L'Opérateur (tueur)** : un ancien opérateur qui n'a jamais quitté son poste. Devenu un géant mécanique détraqué, il a pour tête un boîtier de commande numérique à l'écran fêlé où brille un œil rouge, son avant-bras a été remplacé par un mandrin muni d'un foret, et il traîne une clé de mandrin géante. Il ramasse les étudiants à terre et les **bride dans des étaux géants**. Un étudiant bridé trois fois, ou resté trop longtemps dans l'étau, est **mis au rebut**.
 
 Si un seul étudiant reste en vie, ou si minuit sonne (10 minutes de jeu), l'alimentation de secours ouvre les portes et l'atelier se referme peu après : une partie ne peut pas s'éterniser.
 
