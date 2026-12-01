@@ -1,4 +1,6 @@
-# Fabrique le .exe Windows et le publie dans les Releases à chaque mise à jour du jeu
+# Fabrique les versions « un seul fichier » et les publie dans les Releases à chaque mise à jour du jeu :
+#  - Tolerance-Zero.exe  (Windows, jeu embarqué, hors ligne)
+#  - Tolerance-Zero.html (tout le jeu dans une page, s'ouvre dans le navigateur)
 name: Version Windows
 
 on:
@@ -12,20 +14,25 @@ permissions:
 
 jobs:
   windows:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fabriquer Tolerance-Zero-Windows.zip
+      - name: Fabriquer Tolerance-Zero.exe
         run: bash desktop/build-windows.sh
+      - name: Fabriquer Tolerance-Zero.html
+        run: node desktop/build-single-html.js
       - name: Publier la Release « latest »
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest desktop/Tolerance-Zero-Windows.zip \
-            --title "Tolérance Zéro — version Windows" \
-            --notes "Télécharge **Tolerance-Zero-Windows.zip**, décompresse-le, puis double-clique sur **Tolerance Zero.exe**. Fonctionne sans Internet. F11 : plein écran. Version navigateur : https://sexymikui.github.io/tolerance-zero/" \
+          gh release create latest desktop/Tolerance-Zero.exe desktop/Tolerance-Zero.html \
+            --title "Tolérance Zéro — un seul fichier" \
+            --notes "**Tolerance-Zero.exe** (Windows) : télécharge-le puis double-clique dessus. Fonctionne sans Internet. F11 : plein écran. **Tolerance-Zero.html** : tout le jeu dans une page, double-clique pour l'ouvrir dans ton navigateur. Version en ligne : https://sexymikui.github.io/tolerance-zero/" \
             --latest

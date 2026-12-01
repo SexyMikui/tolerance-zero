@@ -1,3 +1,5 @@
 desktop/.build/
 desktop/*.zip
+desktop/*.exe
+desktop/Tolerance-Zero.html
 node_modules/

@@ -5,11 +5,12 @@ Jeu d'horreur asymétrique en 3D (1 tueur contre 4 survivants) qui se déroule d
 ## Lancer le jeu
 
 - **Dans le navigateur** : https://sexymikui.github.io/tolerance-zero/
-- **Sur Windows (.exe)** : télécharge `Tolerance-Zero-Windows.zip` dans les [Releases](https://github.com/SexyMikui/tolerance-zero/releases/latest), décompresse-le, puis double-clique sur `Tolerance Zero.exe`. Fonctionne sans Internet. `F11` : plein écran.
+- **Sur Windows, un seul fichier** : télécharge [`Tolerance-Zero.exe`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Tolerance-Zero.exe) et double-clique dessus. Fonctionne sans Internet. `F11` : plein écran.
   Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » (application non signée) : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+- **Une seule page** : télécharge [`Tolerance-Zero.html`](https://github.com/SexyMikui/tolerance-zero/releases/latest/download/Tolerance-Zero.html) (tout le jeu dans un fichier d'environ 1 Mo) et double-clique dessus pour l'ouvrir dans le navigateur.
 - **En local** : double-clic sur `index.html`.
 
-Le `.exe` est reconstruit et republié automatiquement à chaque mise à jour du jeu (GitHub Actions, `desktop/build-windows.sh`).
+Le `.exe` et le `.html` sont reconstruits et republiés automatiquement à chaque mise à jour du jeu (GitHub Actions, `desktop/build-windows.sh` et `desktop/build-single-html.js`).
 
 ## Le principe
 
