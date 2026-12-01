@@ -1611,7 +1611,7 @@
         const k = this.killer;
         const bob = Math.sin(k.rig.phase * 2) * 0.04 * Math.min(1, k.curSpeed / 4);
         const fx = Math.sin(k.yaw), fz = Math.cos(k.yaw);
-        cam.position.set(k.x + fx * 0.25, (k.state === 'stun' ? 2.1 : 2.55) + bob, k.z + fz * 0.25);
+        cam.position.set(k.x + fx * 0.25, (k.rig.height && k.rig.height < 2.5 ? (k.state === 'stun' ? 1.5 : 1.82) : (k.state === 'stun' ? 2.1 : 2.55)) + bob, k.z + fz * 0.25);
         cam.rotation.order = 'YXZ';
         cam.rotation.set(k.pitch + (Math.random() - 0.5) * sh * 0.1, k.yaw + Math.PI + (Math.random() - 0.5) * sh * 0.1, 0);
         cam.fov = TZ.damp(cam.fov, k.state === 'dash' ? 95 : 78, 6, dt);

@@ -1,5 +1,7 @@
 # Plan : un Opérateur plus humain
 
+> **Étape 1 faite** : l'Opérateur est maintenant un homme (modèle 3D humain animé) en blouse longue, tablier, gants, masque de soudeur et foret, avec démarche voûtée et tics. La suite ci-dessous permet d'aller plus loin avec un modèle et des animations dédiés.
+
 Aujourd'hui, l'Opérateur est un géant mécanique de 3 m construit en code (`js/bots.js`). L'objectif : un **homme** reconnaissable, un ancien technicien d'atelier, toujours dérangeant, mais humain. Il utilisera le même système que les étudiants : un modèle 3D `.glb`, animé et modifiable dans Blender.
 
 ## 1. Le personnage

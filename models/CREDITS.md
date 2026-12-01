@@ -1,21 +1,33 @@
-# Modèles 3D des étudiants
+# Modèles 3D des personnages
 
 | Fichier | Origine | Utilisé pour |
 |---|---|---|
-| `etudiante.glb` | « Michelle », personnage [Mixamo](https://www.mixamo.com) fourni dans les exemples de [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) | Léa, Inès |
-| `etudiant.glb` | avatar [Ready Player Me](https://readyplayer.me) fourni dans les exemples de three.js | Hugo, Mathis |
-| `animations.glb` | animations du mannequin « Xbot » (Mixamo, exemples three.js), maillage retiré pour alléger | toutes les animations (repos, marche, course, accroupi…) |
+| `etudiante.glb` | « Michelle », personnage [Mixamo](https://www.mixamo.com) des exemples de [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) | Léa, Inès |
+| `etudiant.glb` | avatar [Ready Player Me](https://readyplayer.me) des exemples de three.js | Hugo, Mathis, l'Opérateur |
+| `animations.glb` | animations du mannequin « Xbot » (Mixamo, exemples three.js), maillage retiré | repos, marche, course, accroupi… |
 
-Textures réduites à 1024 px et converties en WebP (`gltf-transform`).
+Le jeu **rhabille** ces modèles : les textures sont passées en niveaux de gris (on garde le grain du tissu et les traits du visage), puis chaque zone du corps est repeinte selon la tenue (blouse ou bleu de travail, jean, chaussures de sécurité, gants, tablier, sang…). Le chapeau et la barbe d'origine sont retirés ; cheveux, lunettes de protection, casques, masque de soudeur et foret sont ajoutés.
 
-**Licence** : ces modèles ne sont pas dans le domaine public. Les personnages et animations Mixamo peuvent être utilisés dans un jeu, mais pas redistribués seuls ; l'avatar Ready Player Me relève des conditions de Ready Player Me. Ça convient pour un jeu de fan entre amis. Pour une diffusion publique plus large, remplace-les par des modèles CC0, par exemple [Universal Base Characters de Quaternius](https://quaternius.com/packs/universalbasecharacters.html) (CC0, squelette humanoïde compatible).
+**Licence** : ces modèles ne sont pas dans le domaine public (Mixamo, Ready Player Me). Ça convient pour un jeu de fan entre amis ; pour une diffusion large, remplace-les par des modèles CC0 (par ex. *Universal Base Characters* de Quaternius).
 
-## Remplacer ou modifier un étudiant
+## Changer la tenue d'un personnage (sans logiciel 3D)
 
-1. Prends un personnage humain **riggé avec un squelette Mixamo** (os `Hips`, `Spine`, `Head`… avec ou sans préfixe `mixamorig`), au format `.glb`. Sur [mixamo.com](https://www.mixamo.com) (gratuit) : choisis un personnage, télécharge-le en FBX, puis convertis-le en `.glb` avec Blender (*Fichier → Exporter → glTF 2.0*).
-   Pour le **modifier** (vêtements, couleurs, coupe de cheveux), ouvre le `.glb` dans Blender, change-le, et réexporte-le en `.glb`.
-2. Mets le fichier dans ce dossier `models/`, par exemple `models/ma-etudiante.glb`.
-3. Depuis la racine du dépôt, lance : `node tools/embed-models.js` (le fichier est intégré dans `js/models-data.js`, ce qui permet au jeu de marcher même hors ligne et dans le `.exe`).
-4. Dans `js/models.js`, tableau `STUDENT_LOOKS`, remplace `model: 'etudiante'` par `model: 'ma-etudiante'` pour l'étudiant voulu. Tu peux aussi y changer l'accessoire (`gear`: `phones`, `caliper`, `helmet`, `none`) et une teinte (`tint`).
+Dans `js/models.js`, tableau `LOOKS` (étudiants) et `KILLER_LOOK` (l'Opérateur) :
+- `skin`, `hair`, `eyes` : peau, cheveux, yeux ;
+- `top`, `pants`, `shoes` : haut, pantalon, chaussures ;
+- `coat: true` : blouse (manches retroussées, couvre le haut des cuisses) ; `coatLong` : blouse longue jusqu'aux genoux ;
+- `vest: true` : gilet haute visibilité ; `reflect: true` : bandes réfléchissantes sur le pantalon ;
+- `hands: 'glove'` : gants ; `apron` : couleur d'un tablier ; `blood: true` : taches ;
+- `hairStyle` : `ponytail`, `bun`, `short`, `none` ; `gear` : `phones`, `cap`, `caliper`, `helmet` ;
+- `model` : modèle de base (`etudiante` ou `etudiant`).
 
-Les animations viennent toutes de `animations.glb` et sont adaptées automatiquement à chaque personnage : il n'y a rien à refaire.
+Les couleurs s'écrivent en hexadécimal, par exemple `0x23447a` pour un bleu de travail.
+
+## Remplacer un modèle
+
+1. Prends un personnage humain riggé avec un **squelette Mixamo** (os `Hips`, `Spine`, `Head`…), au format `.glb`. Sur mixamo.com (gratuit) : télécharge en FBX, puis convertis en `.glb` avec Blender (*Fichier → Exporter → glTF 2.0*).
+2. Dépose-le dans `models/`, par exemple `models/mon-etudiant.glb`.
+3. Lance `node tools/embed-models.js` depuis la racine du dépôt.
+4. Dans `LOOKS`, mets `model: 'mon-etudiant'` pour le personnage voulu.
+
+Les animations sont adaptées automatiquement au nouveau squelette.
