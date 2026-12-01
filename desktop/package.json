@@ -1,0 +1,8 @@
+{
+  "name": "tolerance-zero",
+  "productName": "Tolerance Zero",
+  "version": "1.0.0",
+  "description": "Jeu d'horreur asymétrique 3D dans l'atelier GMP",
+  "main": "main.js",
+  "private": true
+}
