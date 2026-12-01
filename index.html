@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tolérance Zéro</title>
+<style>
+:root{--or:#f26b1d;--red:#c8231b;--ink:#e9e6df;--dim:#8d8a84;--bg:#07090c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#view{position:fixed;inset:0;display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 2px;border:1px solid #bbb;border-bottom-width:3px;border-radius:4px;background:#1a1b1e;color:#fff;font:600 12px/1.4 ui-monospace,monospace;text-align:center}
+
+/* ---------- chargement ---------- */
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050608;z-index:50;letter-spacing:.3em;font-size:13px;color:var(--dim)}
+#loading .gear{width:54px;height:54px;border:6px dashed var(--or);border-radius:50%;animation:spin 3s linear infinite;margin-bottom:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;display:none;align-items:stretch;z-index:20;background:linear-gradient(90deg,rgba(5,6,8,.92) 0%,rgba(5,6,8,.72) 38%,rgba(5,6,8,0) 70%)}
+#menu .panel{width:min(520px,100%);padding:48px 44px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.title{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(44px,7vw,78px);line-height:.9;letter-spacing:.02em;margin:0;color:#ece8e0;text-shadow:0 0 30px rgba(200,35,27,.55),3px 3px 0 #5a0b07;animation:flick 6s infinite}
+.title span{color:var(--red)}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.4}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
+.tag{margin:-6px 0 6px;color:var(--or);letter-spacing:.32em;font-size:12px;text-transform:uppercase}
+.lore{color:#b9b4ab;font-size:14px;line-height:1.55;margin:0;border-left:3px solid var(--red);padding-left:12px}
+.big{display:flex;flex-direction:column;gap:10px}
+.big button{display:flex;flex-direction:column;align-items:flex-start;padding:14px 18px;border:1px solid #3a3a3a;background:rgba(20,20,22,.85);color:var(--ink);border-radius:6px;transition:.15s;text-align:left}
+.big button b{font-size:19px;letter-spacing:.06em}
+.big button small{color:var(--dim);margin-top:3px}
+.big button:hover{border-color:var(--or);background:rgba(242,107,29,.12);transform:translateX(4px)}
+#play-k:hover{border-color:var(--red);background:rgba(200,35,27,.15)}
+h4{margin:6px 0 0;font-size:11px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+#students{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stu{display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:center;text-align:left;padding:9px 10px;border:1px solid #333;background:rgba(18,18,20,.85);color:var(--ink);border-radius:6px}
+.stu .sw{grid-row:span 2;width:14px;height:30px;border-radius:3px;border:1px solid #555}
+.stu small{color:var(--dim);font-size:11px;line-height:1.25}
+.stu.sel{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.opts{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:13px;color:#bbb}
+.opts select,.opts input{width:100%;accent-color:var(--or)}
+select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;padding:4px}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+.lnk{background:none;border:0;color:var(--or);text-align:left;padding:0;font-size:13px;text-decoration:underline}
+#keys{display:none;background:rgba(15,15,17,.9);border:1px solid #2c2c2c;border-radius:6px;padding:10px 12px}
+#keys.open{display:block}
+#keys-list{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;font-size:13px;color:#c4c0b8}
+#keys-list button{min-width:110px;padding:4px 10px;background:#1a1b1e;color:#fff;border:1px solid #444;border-bottom-width:3px;border-radius:4px;font:600 12px ui-monospace,monospace}
+#keys-list button.wait{border-color:var(--red);color:#ff8a80;animation:flick 1s infinite}
+#keys-list button:focus-visible,.lnk:focus-visible{outline:2px solid var(--or)}
+.krow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#77736d}
+#howto{display:none;font-size:13px;color:#c4c0b8;line-height:1.6;background:rgba(15,15,17,.85);border:1px solid #2c2c2c;border-radius:6px;padding:12px 14px}
+#howto.open{display:block}
+#howto h5{margin:8px 0 2px;color:var(--or);font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+#howto p{margin:2px 0}
+.foot{font-size:11px;color:#5d5b57;margin-top:auto}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10;text-shadow:0 1px 3px #000}
+#hud-obj{position:absolute;left:22px;top:20px;max-width:360px;font-size:14px;background:rgba(0,0,0,.35);padding:10px 14px;border-left:3px solid var(--or);border-radius:3px}
+#hud-obj b{color:#fff;font-size:17px}
+#hud-obj .pw{color:#ffd23a}
+#hud-obj .collapse{margin-top:6px;color:#ff6a5a}
+#hud-team{position:absolute;left:22px;bottom:24px;display:flex;flex-direction:column;gap:6px}
+.mate{display:grid;grid-template-columns:26px 70px 34px 90px;align-items:center;gap:6px;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:4px;font-size:14px;border-left:3px solid #555}
+.mate.me{border-left-color:var(--or)}
+.mate.dead,.mate.escaped{opacity:.55}
+.mate.clamped{border-left-color:var(--red)}
+.mate .pips{display:flex;gap:3px}
+.mate .pips i{width:10px;height:10px;border:1px solid #c33;border-radius:50%}
+.mate .pips i.on{background:#c33}
+.cbar{height:5px;background:#2a0b0b;border-radius:3px;overflow:hidden}
+.cbar i{display:block;height:100%;background:#e33}
+#hud-prompt{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);text-align:center;font-size:15px;line-height:2;display:none;background:rgba(0,0,0,.4);padding:6px 16px;border-radius:4px}
+#hud-prog{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:min(420px,70vw);display:none;text-align:center}
+#hud-prog .lbl{font-size:13px;letter-spacing:.08em;margin-bottom:5px}
+#hud-prog .bar{height:9px;background:rgba(0,0,0,.6);border:1px solid #555;border-radius:2px;overflow:hidden}
+#hud-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a21a,#f2d44e)}
+#hud-feed{position:absolute;right:22px;top:20px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:14px}
+#hud-feed .m{background:rgba(0,0,0,.5);padding:5px 12px;border-radius:3px;border-right:3px solid #888;transition:opacity .8s}
+#hud-feed .m.good{border-right-color:#3c9}
+#hud-feed .m.bad{border-right-color:#e33}
+#hud-feed .m.dead{border-right-color:#e33;color:#ff8a80;font-weight:700}
+#hud-feed .m.out{opacity:0}
+#hud-skill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+#hud-cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,60,40,.8);display:none}
+#hud-abil{position:absolute;right:26px;bottom:26px;display:none;gap:12px}
+.ab{position:relative;width:76px;height:76px;border:2px solid #555;border-radius:8px;background:rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;text-align:center}
+.ab i{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.6);transition:height .1s}
+.ab.ready{border-color:var(--red);box-shadow:0 0 10px rgba(200,35,27,.6)}
+.ab.active{border-color:#ffb02a}
+.ab b{font-size:16px;position:relative}
+.ab span{position:relative;color:#bbb;font-size:10px}
+#hud-slats{position:absolute;inset:0;display:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.96) 0 34px,rgba(0,0,0,0) 34px 52px);mask:radial-gradient(ellipse at center,#000 30%,#000 100%)}
+#hud-blood{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(70,0,0,.55) 78%,rgba(25,0,0,.92) 100%)}
+#hud-splash{position:absolute;inset:0;opacity:0;background-repeat:no-repeat;mix-blend-mode:multiply}
+#hud-big{position:absolute;left:0;right:0;top:26%;text-align:center;font-family:Impact,"Arial Black",sans-serif;font-size:clamp(26px,4vw,46px);letter-spacing:.04em;opacity:0;transition:opacity .6s;color:#f1ece4;text-shadow:0 0 20px rgba(200,35,27,.8),0 2px 4px #000}
+#hud-big small{display:block;font-family:"Segoe UI",sans-serif;font-size:16px;letter-spacing:.1em;color:#ccc;margin-top:6px}
+#hud-big.on{opacity:1}
+#fps{position:absolute;right:8px;bottom:4px;font:11px monospace;color:#666}
+#hud.killer #hud-team{opacity:.9}
+
+/* ---------- pause / fin ---------- */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,6,.78);z-index:30}
+.overlay .content{background:#101114;border:1px solid #2d2d2d;border-top:3px solid var(--red);padding:30px 38px;border-radius:6px;min-width:min(480px,92vw);text-align:center}
+.overlay h1{font-family:Impact,"Arial Black",sans-serif;font-size:42px;margin:0 0 4px;letter-spacing:.04em}
+.overlay h3{margin:0 0 18px;font-weight:400;color:#aaa}
+.overlay table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:10px}
+.overlay td{padding:7px 8px;border-bottom:1px solid #222;text-align:left}
+.overlay td:last-child{text-align:right;color:var(--or)}
+.overlay tr.me td{color:#fff;font-weight:700}
+.overlay tr.k td{color:#ff7d70}
+.overlay .meta{color:#777;font-size:13px}
+.overlay .row{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.overlay button{padding:10px 22px;background:var(--or);border:0;color:#111;font-weight:700;border-radius:4px}
+.overlay button.alt{background:#2a2b2f;color:#ddd}
+.overlay .keys{font-size:13px;color:#aaa;line-height:1.9;margin:6px 0 4px}
+
+@media (max-width:720px){
+  #menu{background:rgba(5,6,8,.85)}
+  #menu .panel{padding:24px 16px}
+  #students{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="loading"><div class="gear"></div>MISE EN ROUTE DE L'ATELIER…</div>
+
+<div id="menu">
+  <div class="panel">
+    <div>
+      <h1 class="title">TOLÉRANCE<br><span>ZÉRO</span></h1>
+      <p class="tag">Atelier GMP — après la fermeture</p>
+    </div>
+    <p class="lore">22 h 47. L'atelier aurait dû être vide. Mais les machines tournent encore, et quelqu'un en blouse grise arpente les allées. On dit qu'un ancien opérateur n'a jamais quitté son poste. Il contrôle encore chaque pièce. Et il ne tolère <b>aucun</b> écart.</p>
+    <div class="big">
+      <button id="play-s"><b>▶ JOUER UN ÉTUDIANT</b><small>Survivant — usinez 5 pièces conformes puis fuyez</small></button>
+      <button id="play-k"><b>☠ JOUER L'OPÉRATEUR</b><small>Tueur — bridez les 4 étudiants avant qu'ils ne s'échappent</small></button>
+    </div>
+    <h4>Ton étudiant</h4>
+    <div id="students"></div>
+    <h4>Réglages</h4>
+    <div class="opts">
+      <label for="opt-q">Graphismes</label>
+      <select id="opt-q"><option value="low">Bas (PC portable)</option><option value="medium">Moyens</option><option value="high">Élevés (carte graphique)</option></select>
+      <label for="opt-d">Difficulté</label>
+      <select id="opt-d"><option value="0">Facile</option><option value="1">Normal</option><option value="2">Cauchemar</option></select>
+      <label for="opt-s">Sensibilité</label><input id="opt-s" type="range" min="0.3" max="2.5" step="0.05">
+      <label for="opt-v">Volume</label><input id="opt-v" type="range" min="0" max="1" step="0.05">
+    </div>
+    <div class="links"><button id="keys-btn" class="lnk">⌨ Configurer les touches</button><button id="howto-btn" class="lnk">Comment jouer ?</button></div>
+    <div id="keys">
+      <div id="keys-list"></div>
+      <div class="krow"><button id="keys-reset" class="lnk">Rétablir les touches par défaut</button><span id="keys-hint">Clique sur une touche puis appuie sur la nouvelle (clavier ou souris). Échap annule.</span></div>
+    </div>
+    <div id="howto">
+      <h5>Étudiant</h5>
+      <p><i>Touches par défaut, modifiables dans « Configurer les touches ».</i></p>
+      <p><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer · souris : caméra · <kbd>Maj</kbd> courir · <kbd>C</kbd> s'accroupir</p>
+      <p><kbd>E</kbd> maintenu : usiner, soigner, desserrer un étau, ouvrir une porte · se cacher dans une armoire</p>
+      <p><kbd>Espace</kbd> : enjamber un établi · faire tomber un panneau d'outils (assomme l'Opérateur) · valider le <b>test de cote</b> quand l'aiguille passe dans la zone de tolérance</p>
+      <p>Usinez <b>5 pièces conformes</b> pour alimenter les portes sectionnelles, ouvrez-en une et fuyez. Courir laisse des traces d'huile. Un test raté fait un bruit énorme.</p>
+      <h5>L'Opérateur</h5>
+      <p><kbd>Clic gauche</kbd> coup de foret · <kbd>Clic droit</kbd> maintenu : <b>Avance rapide G00</b> (charge puis fonce, met à terre d'un coup ; attention aux murs)</p>
+      <p><kbd>F</kbd> : <b>Gerbe de copeaux</b> brûlants (blesse à distance) · <kbd>E</kbd> ramasser, brider, détruire un panneau, saboter une machine, fouiller une armoire</p>
+      <p>Suivez les traces d'huile orange. Les bruits apparaissent en orange. Un étudiant bridé trois fois est mis au rebut.</p>
+    </div>
+    <p class="foot">Jeu de fan inspiré de l'atelier GMP de l'IUT de Nantes. Moteur : Three.js. Tout est généré en code : modèles, textures, sons.</p>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="hud-obj"></div>
+  <div id="hud-feed"></div>
+  <div id="hud-team"></div>
+  <div id="hud-prompt"></div>
+  <div id="hud-prog"><div class="lbl"></div><div class="bar"><i></i></div></div>
+  <canvas id="hud-skill" width="180" height="180"></canvas>
+  <div id="hud-cross"></div>
+  <div id="hud-abil">
+    <div class="ab" id="ab-chip"><i></i><b>F</b><span>Copeaux</span></div>
+    <div class="ab" id="ab-g00"><i></i><b>G00</b><span>Clic droit</span></div>
+  </div>
+  <div id="hud-blood"></div>
+  <div id="hud-splash"></div>
+  <div id="hud-slats"></div>
+  <div id="hud-big"></div>
+  <div id="fps"></div>
+</div>
+
+<div id="pause" class="overlay"><div class="content">
+  <h1>PAUSE</h1>
+  <div class="keys">Clique dans le jeu pour reprendre la souris.<br><kbd>Échap</kbd> libère la souris.</div>
+  <div class="row"><button id="resume">Reprendre</button><button id="quit" class="alt">Quitter la partie</button></div>
+</div></div>
+<div id="end" class="overlay"><div class="content"></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/postprocessing.js"></script>
+<script src="lib/BufferGeometryUtils.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/map.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

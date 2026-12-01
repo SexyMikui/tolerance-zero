@@ -1,0 +1,64 @@
+# Tolérance Zéro
+
+Jeu d'horreur asymétrique en 3D (1 tueur contre 4 survivants) qui se déroule dans l'atelier GMP de l'IUT de Nantes, après la fermeture. Il se joue dans le navigateur, sans installation.
+
+## Lancer le jeu
+
+Ouvrir `tolerance-zero/index.html` dans Chrome, Edge ou Firefox (un double-clic suffit, tout est en local). Sur un site (GitHub Pages par exemple), l'adresse est `…/tolerance-zero/`.
+
+## Le principe
+
+- **Étudiants (survivants)** : usiner 5 pièces conformes sur les 7 postes de l'atelier (tour CN, centre d'usinage 5 axes, tour et fraiseuse conventionnels, MMT, scie à ruban, poste de soudure). Les portes sectionnelles sont alors alimentées : il faut en ouvrir une et fuir.
+- **L'Opérateur (tueur)** : un ancien opérateur qui n'a jamais quitté son poste. Il porte un masque de soudeur fêlé, son avant-bras a été remplacé par un mandrin muni d'un foret, et il traîne une clé de mandrin géante. Il ramasse les étudiants à terre et les **bride dans des étaux géants**. Un étudiant bridé trois fois, ou resté trop longtemps dans l'étau, est **mis au rebut**.
+
+Si un seul étudiant reste en vie, ou si minuit sonne (10 minutes de jeu), l'alimentation de secours ouvre les portes et l'atelier se referme peu après : une partie ne peut pas s'éterniser.
+
+### Le kit de l'Opérateur
+| Commande | Pouvoir |
+|---|---|
+| Clic gauche | Coup de foret |
+| Clic droit maintenu | **Avance rapide G00** : charge, puis fonce en ligne droite. Met à terre d'un coup, mais il est étourdi s'il percute un mur |
+| `F` | **Gerbe de copeaux** brûlants : blesse à distance dans un cône |
+| `E` | Ramasser, brider, détruire un panneau d'outils, saboter une machine, fouiller une armoire |
+| Passif | Les traces d'huile des étudiants qui courent apparaissent en orange, et un test de cote raté révèle l'étudiant |
+| Passif | **Cadence infernale** : une poursuite qui s'éternise le rend plus rapide |
+
+### Les étudiants
+| Commande | Action |
+|---|---|
+| `ZQSD` / `WASD`, souris | Se déplacer, caméra |
+| `Maj` / `C` | Courir / s'accroupir |
+| `E` maintenu | Usiner, soigner ou relever, desserrer un étau, ouvrir une porte, se cacher dans une armoire |
+| `Espace` | Enjamber un établi, faire tomber un panneau d'outils (assomme l'Opérateur), valider le **test de cote** (l'aiguille du comparateur doit s'arrêter dans la zone de tolérance) |
+
+Toutes les touches (clavier et boutons de souris) se changent dans le menu, rubrique **Configurer les touches**. Les tableaux ci-dessus donnent les touches par défaut.
+
+Chaque étudiant a un atout : Léa enjambe plus vite, Hugo usine plus vite, Inès a des tests de cote plus faciles et Mathis soigne plus vite.
+
+## Les personnages
+
+- **Les étudiants** sont de petits robots-pantins à visage-écran. Leurs yeux suivent la direction du mouvement, se tournent vers l'Opérateur quand il approche, se dilatent de peur et clignent. Le corps réagit à l'inertie : tête qui oscille, inclinaison dans les virages, petit tassement à chaque pas et à la réception d'un saut. Les diodes de la poitrine indiquent la santé (vert, orange, rouge).
+- **L'Opérateur** est un géant mécanique détraqué de près de 3 m : membres trop longs, cage thoracique en barres d'acier, tête de commande numérique à l'écran fêlé où brille un œil rouge unique qui fixe sa proie. Ses mouvements se figent et repartent par à-coups.
+- **Sauts** : élan, vol (plongeon si l'on court, passage prudent sinon), réception amortie et poussière.
+- **Panneaux d'outils** : élan puis poussée bras tendus, chute avec rebond, poussière, outils qui tremblent, écran qui tremble selon la distance. L'Opérateur pris dessous est étourdi, avec des arcs électriques autour de la tête.
+
+## Technique
+
+- Three.js r128 (fourni dans `lib/`, licence MIT), post-traitement (bloom, vignette, grain, aberration chromatique) et ombres dynamiques.
+- Aucun fichier externe : les modèles, les textures (béton, peinture machine écaillée, rouille, écrans CN…) et tous les sons (Web Audio : battement de cœur, poursuite, machines, sirène) sont générés par le code.
+- Les IA (étudiants et Opérateur) utilisent un A* sur une grille de navigation, des lignes de vue, le bruit et les traces.
+- Ambiance sonore d'horreur générée en direct : cris, impacts, respiration de l'Opérateur dans son masque, grognements, raclements métalliques, chuchotements, musique de poursuite industrielle, accord strident quand il te repère.
+- Sang et décor macabre : giclées, empreintes de mains, inscriptions, corps emballés suspendus au pont roulant, sang qui coule de l'étau et du foret, éclaboussures à l'écran.
+- Trois niveaux de graphismes (Bas / Moyens / Élevés) et trois difficultés.
+
+| Fichier | Rôle |
+|---|---|
+| `js/map.js` | Atelier, collisions, navigation |
+| `js/characters.js` | Animation de base, ancien modèle de l'Opérateur |
+| `js/bots.js` | Robots-étudiants, Opérateur détraqué, animation à ressorts (inertie, regard, squash & stretch) |
+| `js/game.js` | Règles, contrôles, caméra |
+| `js/ai.js` | IA |
+| `js/audio.js` | Sons |
+| `js/fx.js` | Particules et post-traitement |
+| `js/hud.js` | Interface en jeu |
+| `js/main.js` | Menus |
