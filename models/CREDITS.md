@@ -8,7 +8,8 @@ Tous les personnages viennent du **Ultimate Animated Character Pack** de [Quater
 | `blouse-homme.glb` | Doctor_Male_Young (blouse blanche) | Mathis |
 | `ouvrier.glb` | Worker_Male (bleu de travail, casque de chantier) | Hugo |
 | `ouvriere.glb` | Worker_Female (tenue de travail, casque) | Inès |
-| `operateur.glb` | Casual_Bald (chauve) | l'Opérateur |
+| `operateur.glb` | Casual_Bald (chauve) | (réserve, non utilisé) |
+| `tueur.glb` | mannequin « Xbot » (Mixamo, exemples three.js) — **pas CC0** | l'Opérateur, 2,5 m, masque d'ours et équipement construits en code (`js/killer.js`) |
 
 Chaque modèle a ses propres animations (repos, marche, course, saut, ramasser, coup, coup d'épée, porter…) que le jeu utilise directement.
 

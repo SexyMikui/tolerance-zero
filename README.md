@@ -44,9 +44,16 @@ Chaque étudiant a un atout : Léa enjambe plus vite, Hugo usine plus vite, Inè
 ## Les personnages
 
 - **Les étudiants** sont des personnages 3D stylisés du pack CC0 de Quaternius : Léa et Mathis en blouse blanche, Hugo en bleu de travail avec casque de chantier orange, Inès en tenue de travail avec casque blanc. Lunettes de protection, casque anti-bruit, pied à coulisse, voyant de santé. Ils utilisent les animations du modèle (marche, course, saut, ramasser…) complétées par des poses de jeu, et tournent la tête vers l'Opérateur. Tenues modifiables : voir `models/CREDITS.md`.
-- **L'Opérateur** est plus grand que les étudiants, chauve, la peau grise, en vieille blouse sale et tablier de cuir taché de sang, gants noirs, masque de soudeur relevé sur le front et yeux qui brillent en rouge. Il tient un mandrin muni d'un foret, traîne une clé de mandrin géante, et frappe avec l'animation de coup d'épée du modèle. Il se fige par moments puis repart d'un coup.
+- **L'Opérateur** est un géant de 2,5 m aux proportions humaines, voûté et boiteux, qui porte un **masque d'ours** cousu (gueule ouverte aux crocs jaunis, oreille arrachée, yeux rouges) avec des lunettes relevées sur le front. Son équipement d'usineur : longue blouse en lambeaux, tablier et manchettes de soudeur en cuir, bottes, épaulières rivetées, ceinture à outils (clés, marteau, lime, clé de mandrin), réservoir d'huile de coupe sur le dos, copeaux plantés dans la blouse. Il tient un mandrin à foret ensanglanté dans une main et une meuleuse d'angle dans l'autre. Il se fige puis repart d'un coup, la tête secouée de tics.
 - **Sauts** : élan, vol (plongeon si l'on court, passage prudent sinon), réception amortie et poussière.
 - **Panneaux d'outils** : élan puis poussée bras tendus, chute avec rebond, poussière, outils qui tremblent, écran qui tremble selon la distance. L'Opérateur pris dessous est étourdi, avec des arcs électriques autour de la tête.
+
+## Les cartes
+
+À choisir dans le menu (**Carte**), ou au hasard :
+- **L'Atelier GMP** : le hall d'usinage organisé par métier (commande numérique, tournage, fraisage et perçage, ajustage, métrologie, soudure, magasin), avec des panneaux de zone et des marquages au sol.
+- **La Fonderie** : fours rougeoyants qui vacillent, creusets suspendus, lingots, châssis de moulage, métal figé au sol, lumière rouge et brouillard épais.
+- **La Réserve** : un labyrinthe de rayonnages à barres, des allées étroites et presque plus aucune lumière.
 
 ## Anti-boucle
 
@@ -65,6 +72,8 @@ Enchaîner les sauts essouffle (saut plus lent, plus de plongeon). Un établi en
 |---|---|
 | `js/map.js` | Atelier, collisions, navigation |
 | `js/characters.js` | Animation de base, ancien modèle de l'Opérateur |
+| `js/maps.js` | Les cartes (dispositions, ambiances, fours, lingots…) |
+| `js/killer.js` | L'Opérateur : masque d'ours, équipement, animations |
 | `js/models.js` | Personnages 3D : chargement des modèles, couleurs des tenues, animations, poses de jeu (saut, poussée, usinage, coups) |
 | `js/bots.js` | Anciens personnages robots (secours si les modèles ne chargent pas) |
 | `js/game.js` | Règles, contrôles, caméra |

@@ -60,7 +60,9 @@
       if (!g) continue;
       const clips = {};
       // rotations seulement : le jeu gère les déplacements (pas de dérive de la racine)
-      for (const c of g.animations) clips[c.name] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => t.name.endsWith('.quaternion')));
+      // rotations + déplacements des pieds et du corps (les pieds de ces modèles avancent par déplacement :
+      // sans ces pistes, les pieds restent plantés pendant que le corps marche) ; la racine « Bone » ne bouge pas
+      for (const c of g.animations) clips[c.name] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => !t.name.endsWith('.scale') && !/^Bone\./.test(t.name)));
       // mesures au repos
       const mx = new THREE.AnimationMixer(g.scene);
       if (clips.Idle) { mx.clipAction(clips.Idle).play(); mx.update(0); }
@@ -291,7 +293,8 @@
   }
   function spring(o, t, k, d, dt) { o.v += (t - o.x) * k * dt; o.v *= Math.exp(-d * dt); o.x += o.v * dt; return o.x; }
   const S0 = (x) => ({ x: x || 0, v: 0 });
-  const ORDER = ['hips', 'spine', 'spine2', 'neck', 'head', 'lArm', 'lFore', 'rArm', 'rFore', 'lUp', 'lLeg', 'rUp', 'rLeg'];
+  // pas de rotations de jambes : sur ces modèles, les pieds sont des os à part guidés par l'animation
+  const ORDER = ['hips', 'spine', 'spine2', 'neck', 'head', 'lArm', 'lFore', 'rArm', 'rFore'];
   /* le mélangeur ne réécrit un os que si sa valeur change : on remet la pose brute avant chaque mise à jour */
   function mixerUpdate(rig, dt) {
     if (rig.raw) for (const key of ORDER) { const b = rig.bones[key]; if (b && rig.raw[key]) b.quaternion.copy(rig.raw[key]); }
@@ -326,7 +329,11 @@
     if (st === 'move' || st === 'idle') {
       if (spd > 2.9) { clip = 'Run'; ts = TZ.clamp(spd / 4.6, 0.6, 1.5); }
       else if (spd > 0.2) { clip = 'Walk'; ts = TZ.clamp(spd / 1.7, 0.4, 1.6); }
-      if (p.crouch) { ts *= 0.8; T.spine = [0.45, 0, 0]; T.lUp = [-0.7, 0, 0]; T.rUp = [-0.7, 0, 0]; T.lLeg = [1.1, 0, 0]; T.rLeg = [1.1, 0, 0]; bodyY = -0.18; }
+      if (p.crouch) {
+        // accroupi : à l'arrêt, posture « à moitié assis » de l'animation ; en marche, dos courbé
+        if (spd <= 0.2) { clip = 'SitDown'; scrubK = 0.45; }
+        else { ts *= 0.8; T.spine = [0.4, 0, 0]; T.head = [-0.2, 0, 0]; }
+      }
       if (p.injured && !p.crouch) { T.spine = [0.2, 0, 0.12]; T.lArm = [-0.5, 0, 0.2]; T.lFore = [-1.0, 0, 0]; }
     } else if (st === 'work') {
       // usinage : penché sur la machine, mains aux manivelles
@@ -346,21 +353,20 @@
       // le vrai saut du modèle, calé sur la progression du franchissement
       clip = 'Jump'; scrubK = p.vaultT || 0; scrubRange = [0.0, 0.95];
       const v = p.vaultT || 0, k = v > 0.2 && v < 0.8 ? Math.sin(Math.PI * (v - 0.2) / 0.6) : 0;
-      if (p.vaultFast) { T.spine = [0.75 * k, 0, 0]; T.lArm = [-2.0 * k, 0, 0]; T.rArm = [-2.0 * k, 0, 0]; T.lUp = [0.4 * k, 0, 0]; T.rUp = [0.2 * k, 0, 0]; }
-      else { T.spine = [0.35 * k, 0, 0.2 * k]; T.lUp = [-1.2 * k, 0, 0.25 * k]; T.rUp = [-1.0 * k, 0, 0.25 * k]; T.lLeg = [1.5 * k, 0, 0]; T.rLeg = [1.4 * k, 0, 0]; T.lArm = [-1.0 * k, 0, 0.3 * k]; }
+      if (p.vaultFast) { T.spine = [0.55 * k, 0, 0]; T.lArm = [-1.8 * k, 0, 0]; T.rArm = [-1.8 * k, 0, 0]; }
+      else { T.spine = [0.3 * k, 0, 0.2 * k]; T.lArm = [-1.0 * k, 0, 0.3 * k]; T.rArm = [-0.6 * k, 0, -0.3 * k]; }
+      bodyY = -0.35 * k; // le saut de l'animation monte déjà le corps : on compense l'arc du jeu
     } else if (st === 'down') {
       // à terre : on rampe sur les coudes
       bodyX = Math.PI / 2 - 0.08; bodyY = 0.16;
       const c = Math.sin(t * 2.2);
       T.head = [-0.8, 0, 0];
       T.lArm = [-2.4 + c * 0.4, 0, 0.3]; T.rArm = [-2.4 - c * 0.4, 0, -0.3]; T.lFore = [-0.6, 0, 0]; T.rFore = [-0.6, 0, 0];
-      T.lUp = [0.15 + c * 0.2, 0, 0]; T.rUp = [0.15 - c * 0.2, 0, 0];
     } else if (st === 'clamped') {
       clip = 'RecieveHit'; scrubK = 0.5 + Math.sin(t * 9) * 0.3;
       T.lArm = [-2.4 + Math.sin(t * 11) * 0.3, 0, 0.4]; T.rArm = [-2.3 + Math.cos(t * 9) * 0.3, 0, -0.4];
     } else if (st === 'carried') {
       const w = p.wiggle ? 0.6 : 0.12;
-      T.lUp = [-0.4 + Math.sin(t * 11) * w, 0, 0]; T.rUp = [-0.2 - Math.sin(t * 11) * w, 0, 0]; T.lLeg = [0.7, 0, 0]; T.rLeg = [0.5, 0, 0];
       T.lArm = [0.6 + Math.sin(t * 8) * w, 0, 0]; T.rArm = [0.5 - Math.sin(t * 8) * w, 0, 0]; T.head = [0.5, 0, 0];
     }
     const a = play(rig, clip, clip === 'Jump' ? 0.08 : 0.2);

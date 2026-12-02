@@ -10,7 +10,9 @@
   const F_BLOCK = 1, F_VAULT = 2, F_LOS = 4, F_DOOR = 8;
 
   class World {
-    constructor(scene, quality) {
+    constructor(scene, quality, mapId) {
+      this.def = (TZ.MAPS && (TZ.MAPS[mapId] || TZ.MAPS.atelier)) || { rooms: { metro: true, soudure: true, magasin: true } };
+      this.mapId = this.def.id || 'atelier';
       this.scene = scene;
       this.quality = quality;
       this.statics = new Map();
@@ -195,85 +197,11 @@
 
     /* ================= construction ================= */
     build() {
-      const M = this.mats;
       this.buildShell();
       this.buildLights();
-
-      /* ---------- postes d'usinage (objectifs) ---------- */
-      this.machine('Tour CN', -8, -17.2, 'cnc_lathe');
-      this.machine("Centre d'usinage 5 axes", 10, -17.2, 'cnc_mill');
-      this.machine('Tour conventionnel', -14, -5, 'lathe');
-      this.machine('Fraiseuse conventionnelle', 4, 1, 'mill');
-      this.machine('Machine à mesurer (MMT)', -25.5, 14.5, 'cmm');
-      this.machine('Scie à ruban', 13, 13, 'saw');
-      this.machine('Poste de soudure', 26.3, -13.8, 'weld');
-
-      /* ---------- machines décoratives ---------- */
-      this.cncBody(0.5, -17.2, 3.2, 2.0, 2.3, M.white, true);
-      this.collider(0.5, -17.2, 3.3, 2.1, 2.4);
-      this.lathe(-6, -5, M.beige); this.collider(-6, -5, 2.9, 1.1, 1.4);
-      this.lathe(2, -5, M.green); this.collider(2, -5, 2.9, 1.1, 1.4);
-      this.lathe(10, -5, M.beige); this.collider(10, -5, 2.9, 1.1, 1.4);
-      this.mill(-12, 1, M.grey); this.collider(-12, 1, 1.7, 1.5, 2.2);
-      this.mill(12, 1, M.green); this.collider(12, 1, 1.7, 1.5, 2.2);
-      this.drillPress(-4, 1.2); this.collider(-4, 1.2, 0.9, 0.9, 2.0);
-      this.drillPress(-18.5, 6.5); this.collider(-18.5, 6.5, 0.9, 0.9, 2.0);
-
-      /* ---------- établis (bas, enjambables) ---------- */
-      [[-15, 9.5], [-2.5, 9.5], [6.5, 9.5]].forEach(([x, z]) => this.bench(x, z, 0));
-      this.bench(-24, -1, 1);
-
-      /* ---------- poteaux de structure ---------- */
-      [[-20, -10], [-10, -10], [0, -10], [10, -10], [20, -2], [-20, 5], [-10, 5], [0, 5], [10, 5]].forEach(([x, z]) => {
-        this.boxB(0.5, 9, 0.5, M.concrete, x, 0, z);
-        this.boxB(0.52, 1.2, 0.52, M.hazard, x, 0, z);
-        this.collider(x, z, 0.55, 0.55, 9);
-      });
-
-      /* ---------- panneaux d'outils (palettes) ---------- */
-      this.palletSpot(-21, -14.5, 0, 2.6, 2.0);
-      this.palletSpot(-3, -12.5, 1, 2.2, 2.2);
-      this.palletSpot(16, -9.5, 0, 2.4, 2.6);
-      this.palletSpot(-20, 1.5, 1, 2.0, 2.4);
-      this.palletSpot(6, 6, 0, 2.6, 2.2);
-      this.palletSpot(17.5, 5, 1, 2.4, 2.0);
-      this.palletSpot(-12, 15, 0, 2.2, 2.6);
-      this.palletSpot(3.5, 15.5, 1, 2.4, 2.4);
-      this.palletSpot(-8, -0.5, 0, 1.6, 1.8);
-      this.palletSpot(25, 9.5, 1, 2.2, 1.8);
-
-      /* ---------- murets / établis à enjamber ---------- */
-      this.vaultSpot(-25, -7, 0);
-      this.vaultSpot(14.5, -2, 1);
-      this.vaultSpot(-7, 14, 0);
-      this.vaultSpot(9, 17.5, 1);
-      this.vaultSpot(-15, -13, 1);
-      this.vaultSpot(18.5, 12, 0);
-
-      /* ---------- étaux de bridage ---------- */
-      this.clampStation(-25, -12.5);
-      this.clampStation(-3.5, -7.6);
-      this.clampStation(18, -5.5);
-      this.clampStation(-17, 13.8);
-      this.clampStation(13, 17.7);
-      this.clampStation(5.5, -13.5);
-
-      /* ---------- armoires (cachettes) ---------- */
-      this.locker(-29.55, -3, Math.PI / 2);
-      this.locker(-29.55, -2.3, Math.PI / 2);
-      this.locker(29.55, 2, -Math.PI / 2);
-      this.locker(-4.5, 19.55, Math.PI);
-      this.locker(-3.8, 19.55, Math.PI);
-      this.locker(29.55, 18.6, -Math.PI / 2);
-      this.locker(-29.55, 18.5, Math.PI / 2);
-      this.locker(4.5, -19.55, 0);
-      this.locker(21.5, -19.55, 0);
-
-      /* ---------- sorties ---------- */
-      this.door(-18, -20, -1, -14.6);
-      this.door(18, 20, 1, 14.6);
-
+      if (this.def.layout) this.def.layout(this);
       this.decor();
+      if (this.def.extraDecor) this.def.extraDecor(this);
     }
 
     /* ---------- murs, sol, toiture ---------- */
@@ -337,7 +265,9 @@
       this.collider(12.7, 22.5, 0.6, 5, 6);
       this.collider(23.3, 22.5, 0.6, 5, 6);
 
+      const R = this.def.rooms || {};
       /* --- salle de métrologie (vitrée) : x[-30,-21] z[9,20] --- */
+      if (R.metro) {
       const glassWall = (x, z, w, d) => {
         this.boxB(w, 3, d, M.glass, x, 0, z);
         this.boxB(w === 0.1 ? 0.12 : w, 0.08, d === 0.1 ? 0.12 : d, M.steel, x, 3, z);
@@ -349,6 +279,15 @@
       glassWall(-28.5, 9, 3, 0.1);     // x -30..-27
       glassWall(-23, 9, 4, 0.1);       // x -25..-21
       for (const [x, z] of [[-21, 9], [-21, 13], [-21, 15], [-27, 9], [-25, 9]]) this.boxB(0.12, 3.1, 0.12, M.steel, x, 0, z);
+      // marbre et armoire à instruments
+      this.boxB(2.0, 0.85, 1.2, M.dark, -27.5, 0, 18.4);
+      this.boxB(2.1, 0.15, 1.3, M.granite, -27.5, 0.85, 18.4);
+      this.collider(-27.5, 18.4, 2.1, 1.3, 1.0);
+      this.boxB(1.5, 1.9, 0.5, M.white, -29.6 + 0.3, 0, 12.2, Math.PI / 2);
+      this.collider(-29.45, 12.2, 0.5, 1.5, 1.9);
+      for (let i = 0; i < 4; i++) this.boxB(0.25, 0.015, 0.05, M.chrome, -28.2 + i * 0.4, 1.0, 18.2 + (i % 2) * 0.2, i * 0.3);
+      this.cyl(0.05, 0.05, 0.02, M.chrome, -26.9, 1.01, 18.7, Math.PI / 2, 0, 0, 16);
+      }
 
       /* --- soudure : x[21,30] z[-20,-9] cloisons tôle --- */
       const part = (x, z, w, d, h) => {
@@ -356,12 +295,20 @@
         this.boxB(w + 0.02, 0.3, d + 0.02, M.yellow, x, 0, z);
         this.collider(x, z, Math.max(w, 0.2), Math.max(d, 0.2), h);
       };
+      if (R.soudure) {
       part(21, -17.5, 0.15, 5, 3);   // z -20..-15
       part(21, -11, 0.15, 4, 3);     // z -13..-9
       part(23, -9, 4, 0.15, 3);      // x 21..25
       part(28.5, -9, 3, 0.15, 3);    // x 27..30
+      // plieuse
+      this.boxB(3.0, 1.0, 0.9, M.blue, 26.5, 0, -19.2);
+      this.boxB(3.0, 1.2, 0.5, M.blue, 26.5, 1.0, -19.4);
+      this.boxB(3.0, 0.12, 0.08, M.chrome, 26.5, 0.95, -18.7);
+      this.collider(26.5, -19.2, 3.0, 1.0, 2.2);
+      }
 
       /* --- magasin : x[22,30] z[5,20] --- */
+      if (R.magasin) {
       part(22, 7.5, 0.15, 5, 3.2);   // z 5..10
       part(22, 16, 0.15, 8, 3.2);    // z 12..20
       part(24, 5, 4, 0.15, 3.2);     // x 22..26
@@ -370,6 +317,7 @@
       this.rack(24.6, 15.5, 1, 4.6);
       this.rack(28.6, 13, 1, 4.6);
       this.rack(27.5, 18.9, 0, 3.6);
+      }
 
       /* --- lignes de sécurité au sol --- */
       const line = (x, z, w, d) => {
@@ -377,16 +325,19 @@
         g.rotateX(-Math.PI / 2);
         this.add(g, M.lineYellow, x, 0.006, z);
       };
+      if (this.def.floorLines !== false) {
       line(-4, -8, 36, 0.1); line(-4, -2, 36, 0.1);
       line(-4, 4, 36, 0.1); line(-4, 7.3, 36, 0.1);
       line(-22.2, -3, 0.1, 32); line(15.5, -3, 0.1, 30);
       line(-4, -14.5, 36, 0.1);
+      }
     }
 
     /* ---------- éclairage ---------- */
     buildLights() {
       const M = this.mats, s = this.scene, q = this.quality;
-      s.add(new THREE.HemisphereLight(0x2c3a52, 0x0c0806, 0.24));
+      const L = this.def.light || {};
+      s.add(new THREE.HemisphereLight(L.sky || 0x2c3a52, L.ground || 0x0c0806, L.hemi == null ? 0.24 : L.hemi));
       const moon = new THREE.DirectionalLight(0x6f8cff, 0.26);
       moon.position.set(-18, 30, 10);
       moon.target.position.set(0, 0, 0);
@@ -401,8 +352,8 @@
 
       // luminaires suspendus (néons)
       const xs = [-24, -12, 0, 12, 24], zs = [-13, -1, 11];
-      const broken = new Set(['-24,11', '12,-13', '24,-1', '0,11', '-12,-13', '24,11', '-24,-13']);
-      const flicker = new Set(['-12,-1', '12,11', '0,-13', '-24,-1']);
+      const broken = new Set(L.broken || ['-24,11', '12,-13', '24,-1', '0,11', '-12,-13', '24,11', '-24,-13']);
+      const flicker = new Set(L.flicker || ['-12,-1', '12,11', '0,-13', '-24,-1']);
       for (const x of xs) for (const z of zs) {
         const key = x + ',' + z;
         const isBroken = broken.has(key);
@@ -423,9 +374,9 @@
           if (key === '0,11') { tubes[0].rotation.z = 0.9; tubes[0].position.set(x - 0.35, 4.85, z); }
           continue;
         }
-        const L = new THREE.PointLight(0xd4e2f5, 0, 17, 2);
-        L.position.set(x, 4.9, z);
-        s.add(L);
+        const PL = new THREE.PointLight(L.tube || 0xd4e2f5, 0, 17, 2);
+        PL.position.set(x, 4.9, z);
+        s.add(PL);
         // cône de lumière volumétrique léger
         const cone = new THREE.Mesh(
           new THREE.CylinderGeometry(0.4, 3.2, 5, 20, 1, true),
@@ -433,7 +384,7 @@
         );
         cone.position.set(x, 2.6, z);
         s.add(cone);
-        this.fixtures.push({ light: L, tubes, cone, base: 3.3, mode: flicker.has(key) ? 'flicker' : 'steady', t: Math.random() * 10 });
+        this.fixtures.push({ light: PL, tubes, cone, base: L.base || 3.3, mode: flicker.has(key) ? 'flicker' : 'steady', t: Math.random() * 10 });
       }
 
       // projecteurs de chantier à ombres
@@ -922,33 +873,11 @@
       sign(M.graffiti2, 6, 3.0, 19.96, Math.PI, 3, 1.5);
       sign(M.graffiti2, 29.96, 2.8, -1, -Math.PI / 2, 2.6, 1.3);
 
-      // fûts d'huile
-      const barrel = (x, z, mat) => {
-        this.cyl(0.29, 0.29, 0.88, mat, x, 0.44, z, 0, 0, 0, 16);
-        this.add(new THREE.TorusGeometry(0.29, 0.015, 6, 20), M.dark, x, 0.3, z, Math.PI / 2, 0, 0);
-        this.add(new THREE.TorusGeometry(0.29, 0.015, 6, 20), M.dark, x, 0.6, z, Math.PI / 2, 0, 0);
-        this.collider(x, z, 0.6, 0.6, 0.9);
-      };
-      barrel(-28.8, -18.6, M.blue); barrel(-28.1, -18.7, M.red); barrel(-28.5, -17.9, M.blue);
-      barrel(28.6, 3.6, M.red); barrel(-9.5, 18.8, M.green); barrel(14.3, -18.8, M.blue);
-      // bacs à copeaux
-      const chipBin = (x, z) => {
-        this.boxB(1.1, 0.75, 0.8, M.dark, x, 0.08, z);
-        this.boxB(1.0, 0.08, 0.7, M.chips, x, 0.78, z);
-        for (const sx of [-1, 1]) this.boxB(0.08, 0.08, 0.6, M.rubber, x + sx * 0.4, 0, z);
-        this.collider(x, z, 1.1, 0.8, 0.9);
-      };
-      chipBin(-10, -3); chipBin(6, -3); chipBin(15.5, 1); chipBin(-16.5, -8.2);
+      // fûts, bacs à copeaux… placés par la carte (js/maps.js)
       // extincteurs
       for (const [x, z, ry] of [[-29.8, -12, Math.PI / 2], [29.8, 8, -Math.PI / 2], [-10, -19.8, 0], [10, 19.8, Math.PI]]) {
         this.cyl(0.09, 0.09, 0.55, M.red, x, 1.0, z, 0, 0, 0, 12);
         this.boxB(0.3, 0.3, 0.02, M.red, x - Math.cos(ry) * 0, 1.5, z, ry);
-      }
-      // armoires électriques le long du mur nord
-      for (const x of [-26, 15, 18.5]) {
-        this.boxB(0.8, 2.0, 0.4, M.grey, x, 0, -19.75);
-        this.box(0.3, 0.2, 0.01, M.hazard, x, 1.6, -19.54);
-        this.collider(x, -19.75, 0.8, 0.4, 2);
       }
       // tuyauteries
       this.cyl(0.08, 0.08, 60, M.blue, 0, 5.8, -19.8, 0, 0, Math.PI / 2, 10);
@@ -960,31 +889,6 @@
       // crochet de pont roulant suspendu
       for (let k = 0; k < 40; k++) this.add(new THREE.TorusGeometry(0.06, 0.016, 5, 8), M.dark, -6, 6.4 - k * 0.1, 3, 0, k % 2 ? Math.PI / 2 : 0, 0);
       this.add(new THREE.TorusGeometry(0.22, 0.06, 8, 16, Math.PI * 1.4), M.yellow, -6, 2.25, 3, 0, 0, Math.PI * 0.8);
-      // palettes et cartons
-      const pallet = (x, z, n) => {
-        for (let i = 0; i < n; i++) this.boxB(1.2, 0.14, 0.8, M.palletWood, x, i * 0.15, z);
-        this.collider(x, z, 1.2, 0.8, n * 0.15);
-      };
-      pallet(-27.5, 4.5, 4); pallet(27.2, -4, 6); pallet(-1.5, 18.6, 3);
-      this.boxB(0.9, 0.7, 0.7, M.cardboard, -27.5, 0.6, 4.5);
-      this.boxB(0.6, 0.5, 0.5, M.cardboard, 27.2, 0.9, -4);
-      // fagots de barres au sol
-      for (let i = 0; i < 9; i++) this.cyl(0.04, 0.04, 3, i % 3 ? M.steel : M.rust, -27.5 + (i % 3) * 0.09, 0.05 + Math.floor(i / 3) * 0.08, -9.5, Math.PI / 2, 0, 0, 8);
-      this.collider(-27.4, -9.5, 0.4, 3, 0.3);
-      // métrologie : marbre, armoire à instruments
-      this.boxB(2.0, 0.85, 1.2, M.dark, -27.5, 0, 18.4);
-      this.boxB(2.1, 0.15, 1.3, M.granite, -27.5, 0.85, 18.4);
-      this.collider(-27.5, 18.4, 2.1, 1.3, 1.0);
-      this.boxB(1.5, 1.9, 0.5, M.white, -29.6 + 0.3, 0, 12.2, Math.PI / 2);
-      this.collider(-29.45, 12.2, 0.5, 1.5, 1.9);
-      // quelques instruments (pieds à coulisse, comparateurs) sur le marbre
-      for (let i = 0; i < 4; i++) this.boxB(0.25, 0.015, 0.05, M.chrome, -28.2 + i * 0.4, 1.0, 18.2 + (i % 2) * 0.2, i * 0.3);
-      this.cyl(0.05, 0.05, 0.02, M.chrome, -26.9, 1.01, 18.7, Math.PI / 2, 0, 0, 16);
-      // plieuse dans l'atelier soudure
-      this.boxB(3.0, 1.0, 0.9, M.blue, 26.5, 0, -19.2);
-      this.boxB(3.0, 1.2, 0.5, M.blue, 26.5, 1.0, -19.4);
-      this.boxB(3.0, 0.12, 0.08, M.chrome, 26.5, 0.95, -18.7);
-      this.collider(26.5, -19.2, 3.0, 1.0, 2.2);
       // taches de sang et traînées
       const bl = (x, z, s) => {
         const g = new THREE.PlaneGeometry(s, s);

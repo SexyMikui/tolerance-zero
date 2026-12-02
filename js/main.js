@@ -5,7 +5,7 @@
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
 
-  const settings = { quality: 'medium', sens: 1, volume: 0.8, student: 0, diff: 1 };
+  const settings = { quality: 'medium', sens: 1, volume: 0.8, student: 0, diff: 1, map: 'atelier' };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('tz-settings') || '{}')); } catch (e) {}
   if (settings.binds) Object.assign(TZ.binds, settings.binds);
   const save = () => { try { localStorage.setItem('tz-settings', JSON.stringify(settings)); } catch (e) {} };
@@ -39,7 +39,7 @@
       game = null;
       ensureTextures();
       game = new TZ.Game(renderer, {
-        mode, quality: settings.quality, sens: settings.sens, student: settings.student, diff: settings.diff, hud,
+        mode, quality: settings.quality, sens: settings.sens, student: settings.student, diff: settings.diff, map: params.get('map') || settings.map, hud,
         onEnd: showEnd
       });
       window.game = game;
@@ -113,6 +113,9 @@
     const q = $('#opt-q');
     q.value = settings.quality;
     q.onchange = () => { settings.quality = q.value; save(); location.reload(); };
+    const mp = $('#opt-m');
+    mp.value = settings.map;
+    mp.onchange = () => { settings.map = mp.value; save(); };
     const df = $('#opt-d');
     df.value = settings.diff;
     df.onchange = () => { settings.diff = +df.value; save(); };

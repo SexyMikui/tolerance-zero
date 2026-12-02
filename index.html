@@ -144,6 +144,8 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
     <div class="opts">
       <label for="opt-q">Graphismes</label>
       <select id="opt-q"><option value="low">Bas (PC portable)</option><option value="medium">Moyens</option><option value="high">Élevés (carte graphique)</option></select>
+      <label for="opt-m">Carte</label>
+      <select id="opt-m"><option value="atelier">L'Atelier GMP</option><option value="fonderie">La Fonderie</option><option value="reserve">La Réserve</option><option value="random">Au hasard</option></select>
       <label for="opt-d">Difficulté</label>
       <select id="opt-d"><option value="0">Facile</option><option value="1">Normal</option><option value="2">Cauchemar</option></select>
       <label for="opt-s">Sensibilité</label><input id="opt-s" type="range" min="0.3" max="2.5" step="0.05">
@@ -206,9 +208,11 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
 <script src="js/util.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/map.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/characters.js"></script>
 <script src="js/bots.js"></script>
 <script src="js/models.js"></script>
+<script src="js/killer.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/ai.js"></script>

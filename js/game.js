@@ -73,10 +73,14 @@
       this.diff = opts.diff == null ? 1 : opts.diff; // 0 facile, 1 normal, 2 cauchemar
       const scene = (this.scene = new THREE.Scene());
       scene.background = new THREE.Color(0x07090c);
-      scene.fog = new THREE.FogExp2(0x05070a, this.mode === 'menu' ? 0.04 : 0.052);
+      this.mapId = opts.map === 'random' || !opts.map ? (this.mode === 'menu' ? 'atelier' : TZ.pick(TZ.MAP_LIST || ['atelier'])) : opts.map;
+      const MD = (TZ.MAPS && TZ.MAPS[this.mapId]) || {};
+      const fog = MD.fog || { color: 0x05070a, density: 0.052 };
+      scene.fog = new THREE.FogExp2(fog.color, this.mode === 'menu' ? fog.density * 0.8 : fog.density);
+      scene.background.setHex(fog.color);
       this.camera = new THREE.PerspectiveCamera(this.mode === 'killer' ? 78 : 68, window.innerWidth / window.innerHeight, 0.05, 120);
       scene.add(this.camera);
-      this.world = new TZ.World(scene, this.quality);
+      this.world = new TZ.World(scene, this.quality, this.mapId);
       this.fx = new TZ.FX(scene);
       this.hud = opts.hud;
       this.time = 0;
@@ -156,7 +160,7 @@
       }
       const playerIdx = this.opts.student || 0;
       this.survivors = TZ.STUDENTS.map((def, i) => new Survivor(this, def, i, this.mode === 'survivor' && i === playerIdx));
-      const spots = [[-3, 17.5], [-1, 17.2], [1, 17.6], [-2, 16.2], [-26, -16], [24, 15], [-14, 18], [20, -1]];
+      const spots = (W.def.spawnS || [[-3, 17.5], [-1, 17.2], [1, 17.6], [-2, 16.2]]).concat([[-26, -16], [24, 15], [-14, 18], [20, -1]]);
       if (this.mode === 'survivor') {
         // tous ensemble au sud, le tueur au nord
         this.survivors.forEach((s, i) => { s.x = spots[i][0]; s.z = spots[i][1]; s.yaw = Math.PI; });
@@ -166,7 +170,8 @@
       }
       const k = (this.killer = new Killer(this, this.mode === 'killer'));
       if (this.mode === 'killer') { k.x = 4; k.z = -8; k.yaw = Math.PI; }
-      else { k.x = 4; k.z = -12; k.yaw = 0; }
+      else { const sk = W.def.spawnK || [4, -12]; k.x = sk[0]; k.z = sk[1]; k.yaw = 0; }
+      if (!W.walkable(k.x, k.z, 'k')) { const p = W.randomPoint('k'); k.x = p.x; k.z = p.z; }
       for (const s of this.survivors) if (!W.walkable(s.x, s.z, 's')) { const p = W.randomPoint(); s.x = p.x; s.z = p.z; }
       this.player = this.mode === 'survivor' ? this.survivors[playerIdx] : k;
       this.camYaw = this.player.yaw;
@@ -1611,7 +1616,7 @@
         const k = this.killer;
         const bob = Math.sin(k.rig.phase * 2) * 0.04 * Math.min(1, k.curSpeed / 4);
         const fx = Math.sin(k.yaw), fz = Math.cos(k.yaw);
-        cam.position.set(k.x + fx * 0.25, (k.rig.height && k.rig.height < 2.5 ? (k.state === 'stun' ? 1.5 : 1.82) : (k.state === 'stun' ? 2.1 : 2.55)) + bob, k.z + fz * 0.25);
+        cam.position.set(k.x + fx * 0.25, ((k.rig.height || 2.7) * (k.state === 'stun' ? 0.75 : 0.93)) + bob, k.z + fz * 0.25);
         cam.rotation.order = 'YXZ';
         cam.rotation.set(k.pitch + (Math.random() - 0.5) * sh * 0.1, k.yaw + Math.PI + (Math.random() - 0.5) * sh * 0.1, 0);
         cam.fov = TZ.damp(cam.fov, k.state === 'dash' ? 95 : 78, 6, dt);
