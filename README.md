@@ -43,8 +43,8 @@ Chaque étudiant a un atout : Léa enjambe plus vite, Hugo usine plus vite, Inè
 
 ## Les personnages
 
-- **Les étudiants** sont des étudiants d'atelier en 3D (modèles humains animés) : blouse blanche ou bleu de travail, jean, chaussures de sécurité, lunettes de protection, et un accessoire chacun (casque anti-bruit, casquette, pied à coulisse, casque de chantier et gilet haute visibilité). Ils se penchent dans les virages, tournent la tête vers l'Opérateur, et leurs sauts sont animés en trois temps (élan, plongeon ou passage genoux repliés, réception). Tenues modifiables : voir `models/CREDITS.md`.
-- **L'Opérateur** est un homme de près de 2 m, voûté, en longue blouse grise tachée de sang et tablier de cuir, gants, masque de soudeur baissé au verre fêlé derrière lequel brille un œil rouge. Il tient un mandrin muni d'un foret et traîne une clé de mandrin géante. Il se fige par moments puis repart d'un coup, la tête secouée de tics.
+- **Les étudiants** sont des personnages 3D stylisés du pack CC0 de Quaternius : Léa et Mathis en blouse blanche, Hugo en bleu de travail avec casque de chantier orange, Inès en tenue de travail avec casque blanc. Lunettes de protection, casque anti-bruit, pied à coulisse, voyant de santé. Ils utilisent les animations du modèle (marche, course, saut, ramasser…) complétées par des poses de jeu, et tournent la tête vers l'Opérateur. Tenues modifiables : voir `models/CREDITS.md`.
+- **L'Opérateur** est plus grand que les étudiants, chauve, la peau grise, en vieille blouse sale et tablier de cuir taché de sang, gants noirs, masque de soudeur relevé sur le front et yeux qui brillent en rouge. Il tient un mandrin muni d'un foret, traîne une clé de mandrin géante, et frappe avec l'animation de coup d'épée du modèle. Il se fige par moments puis repart d'un coup.
 - **Sauts** : élan, vol (plongeon si l'on court, passage prudent sinon), réception amortie et poussière.
 - **Panneaux d'outils** : élan puis poussée bras tendus, chute avec rebond, poussière, outils qui tremblent, écran qui tremble selon la distance. L'Opérateur pris dessous est étourdi, avec des arcs électriques autour de la tête.
 
@@ -65,7 +65,7 @@ Enchaîner les sauts essouffle (saut plus lent, plus de plongeon). Un établi en
 |---|---|
 | `js/map.js` | Atelier, collisions, navigation |
 | `js/characters.js` | Animation de base, ancien modèle de l'Opérateur |
-| `js/models.js` | Personnages humains : chargement des modèles, reciblage des animations, tenues, poses de jeu (saut, poussée, usinage, coups) |
+| `js/models.js` | Personnages 3D : chargement des modèles, couleurs des tenues, animations, poses de jeu (saut, poussée, usinage, coups) |
 | `js/bots.js` | Anciens personnages robots (secours si les modèles ne chargent pas) |
 | `js/game.js` | Règles, contrôles, caméra |
 | `js/ai.js` | IA |
