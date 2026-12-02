@@ -35,6 +35,7 @@
     $('#loading').style.display = 'flex';
     $('#menu').style.display = 'none';
     setTimeout(() => {
+      applyCustom();
       if (game) game.dispose();
       game = null;
       ensureTextures();
@@ -49,6 +50,7 @@
         lock();
       } else {
         $('#menu').style.display = 'flex';
+        if ($('#editor').classList.contains('open')) game.setPreview(curName());
       }
     }, 30);
   }
@@ -105,6 +107,7 @@
       </button>`).join('');
     list.querySelectorAll('.stu').forEach((b) => b.onclick = () => {
       settings.student = +b.dataset.i; save();
+      if ($('#editor').classList.contains('open')) { fillEditor(); if (game && game.mode === 'menu') game.setPreview(TZ.STUDENTS[settings.student].name); }
       list.querySelectorAll('.stu').forEach((x) => x.classList.toggle('sel', x === b));
       TZ.audio.init(); TZ.audio.play('ui');
     });
@@ -128,11 +131,53 @@
     TZ.audio.volume = settings.volume;
     $('#howto-btn').onclick = () => $('#howto').classList.toggle('open');
     $('#keys-btn').onclick = () => $('#keys').classList.toggle('open');
+    $('#edit-btn').onclick = () => { const o = $('#editor').classList.toggle('open'); fillEditor(); if (game && game.mode === 'menu') game.setPreview(o ? TZ.STUDENTS[settings.student].name : null); };
+    bindEditor();
     buildKeys();
     TZ.onLayout = buildKeys;
     $('#keys-reset').onclick = () => { Object.assign(TZ.binds, TZ.DEFAULT_BINDS); settings.binds = Object.assign({}, TZ.binds); save(); buildKeys(); };
     $('#resume').onclick = () => { $('#pause').style.display = 'none'; game.paused = false; lock(); };
     $('#quit').onclick = () => { $('#pause').style.display = 'none'; startGame('menu'); };
+  }
+
+  /* ---------- éditeur de personnage ---------- */
+  const ORIGINAL = {};
+  const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
+  function applyCustom() {
+    if (!TZ.LOOKS) return;
+    for (const name in TZ.LOOKS) {
+      if (!ORIGINAL[name]) ORIGINAL[name] = Object.assign({}, TZ.LOOKS[name]);
+      Object.assign(TZ.LOOKS[name], ORIGINAL[name], (settings.custom || {})[name] || {});
+    }
+  }
+  function curName() { return TZ.STUDENTS[settings.student].name; }
+  function fillEditor() {
+    applyCustom();
+    const L = TZ.LOOKS && TZ.LOOKS[curName()];
+    if (!L) return;
+    $('#ed-model').value = L.model; $('#ed-hairStyle').value = L.hairStyle; $('#ed-gear').value = L.gear || 'none';
+    for (const k of ['skin', 'hair', 'eyes', 'top', 'pants', 'shoes', 'accent']) $('#ed-' + k).value = hex(L[k] == null ? 0x888888 : L[k]);
+    $('#ed-coat').checked = !!L.coat; $('#ed-vest').checked = !!L.vest; $('#ed-reflect').checked = !!L.reflect; $('#ed-gloves').checked = L.hands === 'glove';
+  }
+  function bindEditor() {
+    const changed = (patch) => {
+      const n = curName();
+      settings.custom = settings.custom || {};
+      settings.custom[n] = Object.assign(settings.custom[n] || {}, patch);
+      save(); applyCustom();
+      if (game && game.mode === 'menu') game.setPreview(n);
+    };
+    for (const k of ['model', 'hairStyle', 'gear']) $('#ed-' + k).onchange = (e) => changed({ [k]: e.target.value });
+    for (const k of ['skin', 'hair', 'eyes', 'top', 'pants', 'shoes', 'accent']) $('#ed-' + k).onchange = (e) => changed({ [k]: parseInt(e.target.value.slice(1), 16) });
+    $('#ed-coat').onchange = (e) => changed({ coat: e.target.checked });
+    $('#ed-vest').onchange = (e) => changed({ vest: e.target.checked });
+    $('#ed-reflect').onchange = (e) => changed({ reflect: e.target.checked });
+    $('#ed-gloves').onchange = (e) => changed({ hands: e.target.checked ? 'glove' : 'skin' });
+    $('#ed-reset').onclick = () => {
+      if (settings.custom) delete settings.custom[curName()];
+      save(); applyCustom(); fillEditor();
+      if (game && game.mode === 'menu') game.setPreview(curName());
+    };
   }
 
   /* ---------- configuration des touches ---------- */

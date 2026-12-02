@@ -1,27 +1,29 @@
 # Modèles 3D des personnages
 
-Tous les personnages viennent du **Ultimate Animated Character Pack** de [Quaternius](https://quaternius.com), sous licence **CC0 1.0 (domaine public)** : utilisables, modifiables et diffusables librement, sans attribution obligatoire. Fichiers .glb repris de [Yametech12/ghostname-3d-assets](https://github.com/Yametech12/ghostname-3d-assets).
-
-| Fichier | Modèle d'origine | Utilisé pour |
+| Fichier | Origine | Utilisé pour |
 |---|---|---|
-| `blouse-femme.glb` | Doctor_Female_Young (blouse blanche) | Léa |
-| `blouse-homme.glb` | Doctor_Male_Young (blouse blanche) | Mathis |
-| `ouvrier.glb` | Worker_Male (bleu de travail, casque de chantier) | Hugo |
-| `ouvriere.glb` | Worker_Female (tenue de travail, casque) | Inès |
-| `operateur.glb` | Casual_Bald (chauve) | (réserve, non utilisé) |
-| `tueur.glb` | mannequin « Xbot » (Mixamo, exemples three.js) — **pas CC0** | l'Opérateur, 2,5 m, masque d'ours et équipement construits en code (`js/killer.js`) |
+| `etudiante.glb` | « Michelle », personnage [Mixamo](https://www.mixamo.com) des exemples de [three.js](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) | silhouette « Étudiante » (Léa, Inès) |
+| `etudiant.glb` | avatar [Ready Player Me](https://readyplayer.me) des exemples de three.js | silhouette « Étudiant » (Hugo, Mathis) |
+| `animations.glb` | animations du mannequin « Xbot » (Mixamo, exemples three.js), maillage retiré | repos, marche, course, accroupi… adaptées à chaque silhouette |
+| `tueur.glb` | mannequin « Xbot » (Mixamo, exemples three.js) | l'Opérateur, 2,5 m ; masque d'ours et équipement construits en code (`js/killer.js`) |
 
-Chaque modèle a ses propres animations (repos, marche, course, saut, ramasser, coup, coup d'épée, porter…) que le jeu utilise directement.
+Le jeu rhabille les modèles : textures passées en niveaux de gris (on garde le grain et les traits du visage), puis chaque zone du corps est repeinte selon la tenue. Cheveux, lunettes de protection, casques et accessoires sont ajoutés en code.
 
-## Changer une tenue (sans logiciel 3D)
+**Licence** : ces modèles ne sont pas dans le domaine public (Mixamo, Ready Player Me). Ça convient pour un jeu de fan entre amis ; pour une diffusion large, il faudra les remplacer par des modèles libres.
 
-Dans `js/models.js`, tableau `LOOKS` (étudiants) et `KILLER_LOOK` (l'Opérateur), `colors` donne une couleur par vêtement, avec les noms de matériaux du modèle :
-- blouses : `Skin`, `Hair`, `Main` (blouse), `Black` (haut), `Brown` (pantalon) ;
-- tenues de travail : `Skin`, `Hair`, `Shirt`, `Vest` (salopette), `Pants`, `Hat` (casque) ;
-- l'Opérateur : `Skin`, `Shirt`, `Pants`, `Belt`, `Face` (les yeux, qui brillent en rouge).
+## Personnaliser un étudiant (dans le jeu)
 
-Les couleurs s'écrivent en hexadécimal, par exemple `0x22437a` pour un bleu de travail. `gear` ajoute un accessoire (`phones` casque anti-bruit, `caliper` pied à coulisse, `none`).
+Menu → **🎨 Personnaliser cet étudiant**. Un aperçu 3D animé se met à jour à chaque changement :
+silhouette, coiffure, accessoire (casque anti-bruit, casquette, pied à coulisse, casque de chantier), couleurs de la peau, des cheveux, des yeux, du haut, du pantalon, des chaussures et de l'accessoire, blouse, gilet haute visibilité, bandes réfléchissantes, gants. Les choix sont enregistrés dans le navigateur (ou dans le `.exe`) ; « Revenir à la tenue d'origine » annule.
 
-## Utiliser un autre modèle du même pack
+## Changer les tenues par défaut (dans le code)
 
-Le pack complet contient d'autres personnages (cuisinier, policier, pompier, chevalier…), tous avec le même squelette et les mêmes animations. Dépose le `.glb` dans `models/`, lance `node tools/embed-models.js`, puis mets son nom dans `model` pour le personnage voulu.
+`js/models.js`, tableau `LOOKS` : mêmes réglages que l'éditeur (`model`, `skin`, `hair`, `hairStyle`, `eyes`, `top`, `coat`, `pants`, `shoes`, `vest`, `reflect`, `hands`, `gear`, `accent`), couleurs en hexadécimal (ex. `0x23447a`).
+
+## Remplacer une silhouette
+
+1. Prends un personnage humain riggé avec un **squelette Mixamo** (os `Hips`, `Spine`, `Head`…), au format `.glb` (sur mixamo.com : télécharge en FBX, convertis en `.glb` avec Blender).
+2. Dépose-le dans `models/` et lance `node tools/embed-models.js`.
+3. Dans `LOOKS`, mets `model: 'nom-du-fichier'` ; ajoute l'option dans la liste « Silhouette » de `index.html`.
+
+Les animations sont adaptées automatiquement.

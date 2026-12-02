@@ -50,6 +50,13 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
 #keys-list button.wait{border-color:var(--red);color:#ff8a80;animation:flick 1s infinite}
 #keys-list button:focus-visible,.lnk:focus-visible{outline:2px solid var(--or)}
 .krow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#77736d}
+#edit-btn{background:none;border:0;color:var(--or);text-align:left;padding:0;font-size:13px;text-decoration:underline;margin-top:-6px}
+#editor{display:none;background:rgba(15,15,17,.9);border:1px solid #2c2c2c;border-radius:6px;padding:10px 12px;font-size:13px;color:#c4c0b8}
+#editor.open{display:block}
+.ed-grid{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.ed-grid input[type=color]{width:54px;height:26px;border:1px solid #444;background:#16171a;padding:1px;border-radius:4px}
+.ed-checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.ed-checks input{accent-color:var(--or)}
 #howto{display:none;font-size:13px;color:#c4c0b8;line-height:1.6;background:rgba(15,15,17,.85);border:1px solid #2c2c2c;border-radius:6px;padding:12px 14px}
 #howto.open{display:block}
 #howto h5{margin:8px 0 2px;color:var(--or);font-size:12px;letter-spacing:.15em;text-transform:uppercase}
@@ -140,6 +147,28 @@ select{background:#16171a;color:#ddd;border:1px solid #333;border-radius:4px;pad
     </div>
     <h4>Ton étudiant</h4>
     <div id="students"></div>
+    <button id="edit-btn" class="lnk">🎨 Personnaliser cet étudiant</button>
+    <div id="editor">
+      <div class="ed-grid">
+        <label for="ed-model">Silhouette</label><select id="ed-model"><option value="etudiante">Étudiante</option><option value="etudiant">Étudiant</option></select>
+        <label for="ed-hairStyle">Coiffure</label><select id="ed-hairStyle"><option value="ponytail">Queue de cheval</option><option value="bun">Chignon</option><option value="short">Courts</option><option value="none">Rasés</option></select>
+        <label for="ed-gear">Accessoire</label><select id="ed-gear"><option value="none">Aucun</option><option value="phones">Casque anti-bruit</option><option value="cap">Casquette</option><option value="caliper">Pied à coulisse</option><option value="helmet">Casque de chantier</option></select>
+        <label for="ed-skin">Peau</label><input type="color" id="ed-skin">
+        <label for="ed-hair">Cheveux</label><input type="color" id="ed-hair">
+        <label for="ed-eyes">Yeux</label><input type="color" id="ed-eyes">
+        <label for="ed-top">Haut / blouse</label><input type="color" id="ed-top">
+        <label for="ed-pants">Pantalon</label><input type="color" id="ed-pants">
+        <label for="ed-shoes">Chaussures</label><input type="color" id="ed-shoes">
+        <label for="ed-accent">Couleur de l'accessoire</label><input type="color" id="ed-accent">
+      </div>
+      <div class="ed-checks">
+        <label><input type="checkbox" id="ed-coat"> Blouse</label>
+        <label><input type="checkbox" id="ed-vest"> Gilet haute visibilité</label>
+        <label><input type="checkbox" id="ed-reflect"> Bandes réfléchissantes</label>
+        <label><input type="checkbox" id="ed-gloves"> Gants</label>
+      </div>
+      <div class="krow"><button id="ed-reset" class="lnk">Revenir à la tenue d'origine</button><span>Les changements sont gardés pour les prochaines parties.</span></div>
+    </div>
     <h4>Réglages</h4>
     <div class="opts">
       <label for="opt-q">Graphismes</label>

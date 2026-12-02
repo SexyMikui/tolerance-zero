@@ -334,9 +334,36 @@
       if (!this.noRender) this.render(dt);
     }
 
+    /* aperçu 3D d'un étudiant dans le menu (éditeur de personnage) */
+    setPreview(name) {
+      if (this.preview) { this.scene.remove(this.preview.root); this.preview = null; }
+      if (!name) return;
+      const def = TZ.STUDENTS.find((s) => s.name === name);
+      if (!def) return;
+      const rig = TZ.makeStudent(def);
+      this.scene.add(rig.root);
+      this.linearize();
+      rig.root.position.set(0.6, 0, -1.3);
+      rig.root.rotation.y = 0.35;
+      if (rig.setAura) rig.setAura(null);
+      this.preview = rig;
+    }
+
     updateMenu(dt) {
       this.menuT += dt;
       const k = this.killer;
+      if (this.preview) {
+        // éditeur ouvert : la caméra cadre l'étudiant, qui marche sur place de temps en temps
+        const r = this.preview, P = r.root.position;
+        const walking = Math.sin(this.menuT * 0.5) > 0.3;
+        r.root.rotation.y = 0.35 + Math.sin(this.menuT * 0.4) * 0.5;
+        TZ.animateRig(r, dt, { state: 'move', speed: walking ? 1.6 : 0, t: this.time, yaw: r.root.rotation.y, look: k ? Math.atan2(k.x - P.x, k.z - P.z) : null, fear: 0.3 });
+        TZ.animateRig(k.rig, dt, { state: 'idle', speed: 0, t: this.time, drillRate: 6 });
+        this.camera.position.set(P.x - 0.5, 1.5, P.z + 3.0);
+        this.camera.lookAt(P.x - 1.2, 1.05, P.z);
+        this.fx.update(dt, this.camera);
+        return;
+      }
       k.rig.root.position.set(k.x, 0, k.z);
       k.rig.root.rotation.y = k.yaw + Math.sin(this.menuT * 0.3) * 0.2;
       TZ.animateRig(k.rig, dt, { state: 'idle', speed: 0, t: this.time, drillRate: 6 });
